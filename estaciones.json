@@ -51,5 +51,13 @@
     "lat": 41.286379,
     "lng": 1.41431,
     "marca": "Moeve"
+  },
+  {
+    "id": "hmdfv630vlve",
+    "nombre": "Gasolprice",
+    "descuento": "",
+    "direccion": "Magallón-La Almunia de Doña Godina, La Almunia de Doña Godina, Zaragoza",
+    "lat": 41.488687,
+    "lng": -1.379822
   }
 ]
