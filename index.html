@@ -11,7 +11,8 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Reserva</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316181a'/%3E%3Cpath d='M19 50V17a4 4 0 0 1 4-4h13a4 4 0 0 1 4 4v33M15 50h29M23 21h13v8H23zM40 28h4a3 3 0 0 1 3 3v9a3 3 0 0 0 6 0V23l-5-5' fill='none' stroke='%23ffb21e' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2316181a'/%3E%3Cpath d='M19 50V17a4 4 0 0 1 4-4h13a4 4 0 0 1 4 4v33M15 50h29M23 21h13v8H23zM40 28h4a3 3 0 0 1 3 3v9a3 3 0 0 0 6 0V23l-5-5' fill='none' stroke='%23ffb21e' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/400.css">
@@ -198,6 +199,7 @@ a{color:inherit}
     <div class="f"><label>Teléfono</label><input id="fTel" type="tel" placeholder="Opcional"></div>
   </div>
   <datalist id="marcas"></datalist>
+  <button class="btn amber sm" id="btnPaste" style="width:100%;margin-bottom:14px">Pegar ubicación copiada</button>
   <div class="f"><label>Dirección, enlace de Maps o coordenadas</label><input id="fDir" placeholder="Calle, nº y localidad"></div>
   <div class="two">
     <button class="btn line sm" id="btnGeocode">Buscar</button>
@@ -371,10 +373,70 @@ function parseCoords(text){
   if (!text) return null;
   let t = text; try{ t = decodeURIComponent(text); }catch{}
   const pats = [/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/, /@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/,
-    /[?&](?:q|ll|query|destination)=(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/, /^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/];
+    /[?&](?:q|ll|sll|query|destination|daddr|coordinate|center)=(?:loc:)?(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/,
+    /geo:(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/,
+    /(-?\d{1,2}\.\d{4,})\s*,\s*(-?\d{1,3}\.\d{4,})/,
+    /(\d{1,2})°\s*(\d{1,2})'\s*([\d.]+)"?\s*([NS])\s*,?\s*(\d{1,3})°\s*(\d{1,2})'\s*([\d.]+)"?\s*([EOW])/i];
+  for (const p of pats.slice(-1)){ const m = t.match(p); if (m){
+    const la = (+m[1] + m[2]/60 + m[3]/3600) * (/s/i.test(m[4]) ? -1 : 1), lo = (+m[5] + m[6]/60 + m[7]/3600) * (/[ow]/i.test(m[8]) ? -1 : 1);
+    if (!pats.slice(0, -1).some(q => q.test(t))) return { lat: la, lng: lo }; } }
+  pats.pop();
   for (const p of pats){ const m = t.match(p); if (m) return { lat: +m[1], lng: +m[2] }; }
   return null;
 }
+/* ---------- Ubicación compartida o copiada ---------- */
+async function nearestFuel(c){
+  const q = `[out:json][timeout:10];nwr(around:200,${c.lat},${c.lng})[amenity=fuel];out center tags;`;
+  try{
+    const j = await (await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q) })).json();
+    const els = (j.elements || []).map(e => ({ lat: e.lat ?? e.center?.lat, lng: e.lon ?? e.center?.lon, t: e.tags || {} }))
+      .filter(e => Number.isFinite(e.lat)).sort((a, b) => dist(c, a) - dist(c, b));
+    return els[0] || null;
+  }catch{ return null; }
+}
+async function reverseAddr(c){
+  try{
+    const w = Math.max(0, 1100 - (Date.now() - lastGeo)); if (w) await new Promise(r => setTimeout(r, w)); lastGeo = Date.now();
+    const j = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=es&lat=${c.lat}&lon=${c.lng}`)).json();
+    const a = j.address || {};
+    const via = [a.road, a.house_number].filter(Boolean).join(' ');
+    const loc = a.village || a.town || a.city || a.municipality || '';
+    return [via, loc, a.province || a.state].filter(Boolean).join(', ');
+  }catch{ return ''; }
+}
+async function importShared(raw){
+  const text = String(raw || '').trim();
+  if (!text){ toast('No hay nada copiado'); return; }
+  if (!$('#sheetEdit').classList.contains('on')) openEdit();
+  const b = $('#btnPaste'); b.disabled = true; b.textContent = 'Leyendo ubicación…';
+  try{
+    let c = parseCoords(text);
+    const lines = text.split(/\n+/).map(s => s.trim()).filter(s => s && !/^https?:\/\//i.test(s) && !parseCoords(s));
+    if (!c && lines.length){
+      const addr = lines.length > 1 ? lines.slice(1).join(', ') : lines[0];
+      try{ c = await geocode(addr); }catch{}
+      if (!c && lines.length > 1){ try{ c = await geocode(lines.join(', ')); }catch{} }
+    }
+    if (!c){ toast(/goo\.gl|maps\.app/.test(text) ? 'Ese enlace corto no lleva el punto. Comparte desde Maps el texto completo, o fija la chincheta' : 'No encuentro una ubicación en lo copiado', 4500); return; }
+    const f = await nearestFuel(c);
+    if (f){
+      setDraft({ lat: f.lat, lng: f.lng });
+      if (!$('#fNombre').value) $('#fNombre').value = f.t.name || [f.t.brand, f.t['addr:city']].filter(Boolean).join(' ') || '';
+      if (!$('#fMarca').value) $('#fMarca').value = f.t.brand || f.t.operator || '';
+    } else setDraft(c);
+    if (!$('#fNombre').value && lines[0]) $('#fNombre').value = lines[0];
+    if (!$('#fDir').value || $('#fDir').value === text) $('#fDir').value = await reverseAddr(f || c) || lines.slice(1).join(', ');
+    toast(f ? 'Gasolinera encontrada. Revisa y guarda' : 'Ubicación puesta. Revisa la chincheta y guarda', 3200);
+  } finally { b.disabled = false; b.textContent = 'Pegar ubicación copiada'; }
+}
+async function pasteFromClipboard(){
+  try{ importShared(await navigator.clipboard.readText()); }
+  catch{
+    const t = prompt('Pega aquí la ubicación o el enlace:');
+    if (t) importShared(t);
+  }
+}
+
 let lastGeo = 0;
 async function geocode(q){
   const w = Math.max(0, 1100 - (Date.now() - lastGeo)); if (w) await new Promise(r => setTimeout(r, w));
@@ -574,6 +636,7 @@ function openEdit(id){
   }, 320);
 }
 $('#btnAdd').onclick = () => openEdit();
+$('#btnPaste').onclick = pasteFromClipboard;
 $('#fDir').addEventListener('input', () => { const c = parseCoords($('#fDir').value); if (c) setDraft(c); });
 $('#btnGeocode').onclick = async () => {
   const v = $('#fDir').value.trim();
@@ -676,6 +739,12 @@ $('#btnTokenOff').onclick = () => { store.set(LS.token, ''); pendingOp = null; c
 
 window.openEdit = openEdit;
 render(); startGps(); loadList();
+(() => {
+  const p = new URLSearchParams(location.search);
+  const shared = ['title', 'text', 'url'].map(k => p.get(k)).filter(Boolean).join('\n');
+  if (shared){ history.replaceState(null, '', location.pathname); setTimeout(() => importShared(shared), 400); }
+})();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 setInterval(() => { if (!document.hidden) loadList(); }, 5 * 60 * 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && pos && !pos.manual) maybeRoad(); });
 </script>
