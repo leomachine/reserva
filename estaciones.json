@@ -24,5 +24,14 @@
     "direccion": "Avenida de los Reyes Católicos, Alfafar, Valencia",
     "lat": 39.417402,
     "lng": -0.378908
+  },
+  {
+    "id": "6rx8r7sppoom",
+    "nombre": "Galp",
+    "descuento": "",
+    "direccion": "Autovía Ruta de la Plata, Fuente de Cantos, Badajoz",
+    "lat": 38.230458,
+    "lng": -6.296736,
+    "marca": "Galp"
   }
 ]
