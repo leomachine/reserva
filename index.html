@@ -30,7 +30,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--asphalt);color:var(--paint)}
 body{font:17px/1.4 var(--body);min-height:100vh;
-  padding:calc(env(safe-area-inset-top) + 6px) 0 calc(120px + env(safe-area-inset-bottom));
+  padding:calc(env(safe-area-inset-top) + 4px) 0 calc(96px + env(safe-area-inset-bottom));
   background-image:radial-gradient(rgba(255,255,255,.025) 1px,transparent 1px);background-size:3px 3px}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -39,26 +39,26 @@ a{color:inherit}
 .hidden{display:none!important}
 
 /* Cabecera */
-.top{display:flex;align-items:center;gap:10px;padding:14px 0 16px}
+.top{display:flex;align-items:center;gap:10px;padding:10px 0 10px}
 .lamp{width:34px;height:34px;color:var(--amber);filter:drop-shadow(0 0 8px rgba(255,178,30,.55))}
 .word{font:700 30px/1 var(--cond);letter-spacing:.02em;text-transform:uppercase}
 
-.where{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:15px;color:var(--paint-dim)}
+.where{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:15px;color:var(--paint-dim)}
 .where b{color:var(--paint);font-weight:600}
 .where button{margin-left:auto;background:var(--asphalt-2);border:0;border-radius:10px;padding:8px 12px;color:var(--amber);font-weight:600;font-size:14px;
   box-shadow:0 0 0 1.5px var(--asphalt-3) inset;white-space:nowrap}
 
 /* La señal */
 .sign{background:linear-gradient(180deg,var(--sign),var(--sign-deep));border-radius:16px;padding:7px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
-.sign-in{border:3px solid #fff;border-radius:11px;padding:16px 16px 14px}
+.sign-in{border:3px solid #fff;border-radius:11px;padding:12px 14px 12px}
 .sign-row{display:flex;align-items:center;gap:12px}
-.picto{width:52px;height:52px;border-radius:8px;background:#fff;color:var(--sign);display:grid;place-items:center;flex:none}
+.picto{width:42px;height:42px;border-radius:8px;background:#fff;color:var(--sign);display:grid;place-items:center;flex:none}
 .picto svg{width:34px;height:34px}
 .brand{font:700 15px/1 var(--cond);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
 .sign-km{margin-left:auto;text-align:right;font-family:var(--cond);font-weight:700;line-height:.85}
-.sign-km .n{font-size:64px}
+.sign-km .n{font-size:52px}
 .sign-km .u{font-size:24px;margin-left:3px}
-.sign-name{font:700 30px/1.02 var(--cond);margin:14px 0 6px}
+.sign-name{font:700 27px/1.02 var(--cond);margin:10px 0 5px}
 .sign-meta{font-size:15px;opacity:.9;display:flex;flex-wrap:wrap;gap:4px 14px}
 .sign-meta span{display:inline-flex;align-items:center;gap:5px}
 .sign-meta svg{width:15px;height:15px}
@@ -73,9 +73,9 @@ a{color:inherit}
 .btn.dark{background:var(--asphalt-3);color:var(--paint)}
 .btn.line{background:transparent;color:var(--paint);box-shadow:0 0 0 1.5px var(--asphalt-3) inset}
 .btn:disabled{opacity:.55}
-.go{margin:14px 0 6px}
+.go{margin:10px 0 4px}
 /* Mapa de cobertura */
-.cover{position:relative;height:250px;border-radius:16px;overflow:hidden;margin-bottom:16px;background:#0e1012;box-shadow:0 0 0 1.5px var(--asphalt-3) inset}
+.cover{position:relative;isolation:isolate;z-index:0;height:calc(100dvh - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:300px;border-radius:16px;overflow:hidden;background:#0e1012;box-shadow:0 0 0 1.5px var(--asphalt-3) inset}
 .cover .leaflet-container{background:#0e1012}
 .dark-tiles{filter:invert(1) hue-rotate(185deg) brightness(.85) contrast(.9) saturate(.6)}
 .cover-tag{position:absolute;left:10px;top:10px;z-index:500;background:rgba(22,24,26,.85);backdrop-filter:blur(6px);border-radius:8px;padding:6px 10px;
@@ -102,16 +102,16 @@ a{color:inherit}
 .remember{display:flex;align-items:center;gap:12px;margin:16px 2px 4px;font-size:16px}
 .remember input{width:24px;height:24px;accent-color:var(--amber);margin:0}
 
-.lane{height:4px;margin:26px 0 20px;background:repeating-linear-gradient(90deg,var(--paint) 0 34px,transparent 34px 60px);opacity:.7;border-radius:2px}
+.lane{height:4px;margin:18px 0 14px;background:repeating-linear-gradient(90deg,var(--paint) 0 34px,transparent 34px 60px);opacity:.7;border-radius:2px}
 
-.find{position:relative;margin-bottom:6px}
+.find{position:relative;margin:16px 0 4px}
 .find input{width:100%;height:50px;border-radius:12px;border:0;background:var(--asphalt-2);padding:0 14px 0 44px;outline:none;box-shadow:0 0 0 1.5px var(--asphalt-3) inset}
 .find input:focus{box-shadow:0 0 0 1.5px var(--amber) inset}
 .find input::placeholder{color:var(--paint-faint)}
 .find svg{position:absolute;left:14px;top:15px;width:20px;height:20px;color:var(--paint-faint)}
 
 .item{border-bottom:1.5px dashed var(--asphalt-3)}
-.item-main{display:grid;grid-template-columns:76px 1fr 30px;gap:12px;align-items:center;width:100%;padding:15px 2px;background:none;border:0;text-align:left}
+.item-main{display:grid;grid-template-columns:76px 1fr 30px;gap:12px;align-items:center;width:100%;padding:11px 2px;background:none;border:0;text-align:left}
 .km{font-family:var(--cond);font-weight:700;line-height:.9}
 .km .n{font-size:34px}
 .km .u{font-size:15px;color:var(--paint-dim);margin-left:2px}
@@ -131,6 +131,18 @@ a{color:inherit}
 .empty{color:var(--paint-dim);padding:18px 2px;font-size:16px}
 
 /* Botón principal fijo */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;
+  padding:6px max(10px,calc(50% - 260px)) calc(8px + env(safe-area-inset-bottom));background:rgba(22,24,26,.96);backdrop-filter:blur(10px);
+  border-top:1px solid var(--asphalt-3)}
+.tab{background:none;border:0;color:var(--paint-faint);display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;
+  font:600 13px/1 var(--cond);letter-spacing:.1em;text-transform:uppercase}
+.tab svg{width:24px;height:24px}
+.tab.on{color:var(--amber)}
+.tab.add{color:var(--paint)}
+.tab.add span{width:54px;height:54px;margin-top:-26px;border-radius:50%;background:var(--amber);color:var(--amber-ink);display:grid;place-items:center;
+  box-shadow:0 6px 20px rgba(0,0,0,.5),0 0 0 5px var(--asphalt)}
+.tab.add svg{width:26px;height:26px}
+.maptip{font-size:14px;color:var(--paint-dim);text-align:center;margin:10px 0 0}
 .dock{position:fixed;left:0;right:0;bottom:0;padding:14px 18px calc(16px + env(safe-area-inset-bottom));
   background:linear-gradient(180deg,transparent,var(--asphalt) 35%);z-index:5}
 .dock .btn{max-width:504px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.5)}
@@ -176,7 +188,7 @@ a{color:inherit}
 .note{font-size:15px;color:var(--paint-dim);margin:0 0 16px}
 .note a{color:var(--amber)}
 
-.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:var(--paint);color:var(--asphalt);
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:var(--paint);color:var(--asphalt);
   padding:13px 18px;border-radius:12px;font-weight:600;font-size:16px;opacity:0;transition:.25s;z-index:30;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -189,25 +201,35 @@ a{color:inherit}
   </header>
 
   <div class="where" id="where"></div>
-  <div class="cover hidden" id="coverWrap">
-    <div id="cover" style="position:absolute;inset:0"></div>
-    <div class="cover-tag" id="coverTag"></div>
-    <button class="cover-all" id="coverAll">Ver todas</button>
-  </div>
-  <section id="hero"></section>
 
+  <!-- Sección: Cerca -->
+  <div id="viewNear">
+  <section id="hero"></section>
   <div id="listWrap" class="hidden">
-    <div class="lane"></div>
     <div class="find">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="Buscar gasolinera o pueblo" autocomplete="off">
     </div>
     <div id="list"></div>
   </div>
+  </div>
+
+  <!-- Sección: Mapa -->
+  <div id="viewMap" class="hidden">
+    <div class="cover" id="coverWrap">
+      <div id="cover" style="position:absolute;inset:0"></div>
+      <div class="cover-tag" id="coverTag"></div>
+      <button class="cover-all" id="coverAll">Ver todas</button>
+    </div>
+    <p class="maptip">Toca una chincheta para ir a esa gasolinera.</p>
+  </div>
 </div>
 
-<div class="dock"><button class="btn amber" id="btnAdd">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Añadir gasolinera</button></div>
+<nav class="tabs">
+  <button class="tab on" data-tab="near"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 22 2l-9 19-2-8z"/></svg>Cerca</button>
+  <button class="tab add" id="btnAdd"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>Añadir</button>
+  <button class="tab" data-tab="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Mapa</button>
+</nav>
 
 <div class="scrim" id="scrim"></div>
 
@@ -642,6 +664,18 @@ function render(){
   }).join('');
 }
 
+/* ---------- Secciones ---------- */
+let tab = 'near';
+function setTab(t){
+  tab = t;
+  document.querySelectorAll('.tab[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $('#viewNear').classList.toggle('hidden', t !== 'near');
+  $('#viewMap').classList.toggle('hidden', t !== 'map');
+  window.scrollTo(0, 0);
+  if (t === 'map'){ render(); setTimeout(() => { if (cover){ cover.invalidateSize(); if (!setTab.fitted){ fitAll(); setTab.fitted = true; } } }, 60); }
+}
+document.querySelectorAll('.tab[data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
 /* ---------- Mapa de cobertura ---------- */
 let cover = null, coverLayer = null, meMarker = null, coverKey = '';
 const pinSvg = (fill, stroke) => `<svg viewBox="0 0 30 38"><path d="M15 1C7.3 1 1 7.2 1 14.8 1 25 15 37 15 37s14-12 14-22.2C29 7.2 22.7 1 15 1z" fill="${fill}" stroke="${stroke}" stroke-width="2"/><g transform="translate(7.5 6.5) scale(.62)" fill="none" stroke="${stroke}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M3 21h14M8 8h4v4H8zM15 11h1.5a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 0 3 0V9l-2.5-2.5"/></g></svg>`;
@@ -653,10 +687,8 @@ function fitAll(){
   else cover.setView([40.2, -3.6], 5);
 }
 function renderCover(bestId){
-  const wrap = $('#coverWrap');
   const withXY = estaciones.filter(hasXY);
-  wrap.classList.toggle('hidden', !loaded || !withXY.length);
-  if (!loaded || !withXY.length || !window.L) return;
+  if (tab !== 'map' || !loaded || !window.L) return;
   if (!cover){
     cover = L.map('cover', { zoomControl: false, attributionControl: true, tap: true }).setView([40.2, -3.6], 5);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap', className: 'dark-tiles' }).addTo(cover);
@@ -679,9 +711,9 @@ function renderCover(bestId){
     else meMarker.setLatLng([pos.lat, pos.lng]);
   } else if (meMarker){ meMarker.remove(); meMarker = null; }
   const provs = new Set(withXY.map(e => locOf(e).split(',').pop().trim()).filter(Boolean));
-  $('#coverTag').innerHTML = `<b>${withXY.length}</b> gasolineras${provs.size ? ` · <b>${provs.size}</b> provincias` : ''}`;
+  $('#coverTag').innerHTML = withXY.length ? `<b>${withXY.length}</b> gasolineras${provs.size ? ` · <b>${provs.size}</b> provincias` : ''}` : 'Aún no hay gasolineras';
   const key = withXY.map(e => e.id + e.lat + e.lng).join('|');
-  if (key !== coverKey){ coverKey = key; setTimeout(() => { cover.invalidateSize(); fitAll(); }, 50); }
+  if (key !== coverKey){ coverKey = key; setTimeout(() => { cover.invalidateSize(); fitAll(); setTab.fitted = true; }, 50); }
 }
 
 /* ---------- Pantallas que se abren (la X y el botón Atrás las cierran) ---------- */
