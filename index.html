@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16181a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Reserva">
+<meta name="robots" content="noindex, nofollow">
+<title>Reserva</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316181a'/%3E%3Cpath d='M19 50V17a4 4 0 0 1 4-4h13a4 4 0 0 1 4 4v33M15 50h29M23 21h13v8H23zM40 28h4a3 3 0 0 1 3 3v9a3 3 0 0 0 6 0V23l-5-5' fill='none' stroke='%23ffb21e' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2316181a'/%3E%3Cpath d='M19 50V17a4 4 0 0 1 4-4h13a4 4 0 0 1 4 4v33M15 50h29M23 21h13v8H23zM40 28h4a3 3 0 0 1 3 3v9a3 3 0 0 0 6 0V23l-5-5' fill='none' stroke='%23ffb21e' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/600.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{
+  --asphalt:#16181a; --asphalt-2:#1f2225; --asphalt-3:#2a2e32;
+  --paint:#f3f1ea; --paint-dim:#9ea3a6; --paint-faint:#5c6267;
+  --sign:#1d4fa3; --sign-deep:#163e83;
+  --amber:#ffb21e; --amber-ink:#1a1200;
+  --red:#ff5a4e;
+  --cond:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"Barlow",-apple-system,system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--asphalt);color:var(--paint)}
+body{font:16px/1.4 var(--body);min-height:100vh;
+  padding:calc(env(safe-area-inset-top) + 6px) 0 calc(110px + env(safe-area-inset-bottom));
+  background-image:radial-gradient(rgba(255,255,255,.025) 1px,transparent 1px);background-size:3px 3px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.wrap{max-width:540px;margin:0 auto;padding:0 18px}
+
+/* Cabecera */
+.top{display:flex;align-items:center;gap:12px;padding:14px 0 18px}
+.logo{display:flex;align-items:center;gap:10px}
+.lamp{width:34px;height:34px;color:var(--amber);filter:drop-shadow(0 0 8px rgba(255,178,30,.55))}
+.word{font:700 30px/1 var(--cond);letter-spacing:.02em;text-transform:uppercase}
+.top .sp{flex:1}
+.ghost{background:none;border:0;padding:8px;color:var(--paint-dim)}
+.ghost svg{width:22px;height:22px;display:block}
+
+.where{font:600 13px/1 var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--paint-dim);
+  display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.where b{color:var(--paint);font-weight:600}
+.where button{margin-left:auto;background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;color:var(--amber)}
+
+/* La señal */
+.sign{background:linear-gradient(180deg,var(--sign),var(--sign-deep));border-radius:16px;padding:7px;
+  box-shadow:0 18px 40px rgba(0,0,0,.45),0 2px 0 rgba(255,255,255,.08) inset}
+.sign-in{border:3px solid #fff;border-radius:11px;padding:16px 16px 14px}
+.sign-row{display:flex;align-items:center;gap:12px}
+.picto{width:52px;height:52px;border-radius:8px;background:#fff;color:var(--sign);display:grid;place-items:center;flex:none}
+.picto svg{width:34px;height:34px}
+.brand{font:700 15px/1 var(--cond);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.sign-km{margin-left:auto;text-align:right;font-family:var(--cond);font-weight:700;line-height:.85}
+.sign-km .n{font-size:64px;letter-spacing:-.01em}
+.sign-km .u{font-size:24px;margin-left:3px}
+.sign-name{font:700 30px/1.02 var(--cond);margin:14px 0 6px;letter-spacing:.005em}
+.sign-meta{font-size:14px;opacity:.88;display:flex;flex-wrap:wrap;gap:4px 14px}
+.sign-meta span{display:inline-flex;align-items:center;gap:5px}
+.sign-meta svg{width:15px;height:15px}
+.deal{margin-top:12px;background:var(--amber);color:var(--amber-ink);border-radius:6px;padding:7px 10px;
+  font:700 16px/1.1 var(--cond);letter-spacing:.04em;text-transform:uppercase;display:inline-block}
+.sign.blank .sign-in{text-align:left}
+.sign.blank .sign-name{margin-top:0}
+.sign.blank p{margin:4px 0 0;opacity:.85;font-size:15px}
+
+.go{display:grid;grid-template-columns:1fr auto;gap:10px;margin:14px 0 6px}
+.btn{height:56px;border-radius:14px;border:0;display:flex;align-items:center;justify-content:center;gap:10px;
+  text-decoration:none;font:700 19px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase}
+.btn svg{width:20px;height:20px}
+.btn.amber{background:var(--amber);color:var(--amber-ink)}
+.btn.dark{background:var(--asphalt-3);color:var(--paint);padding:0 22px}
+.btn.line{background:transparent;color:var(--paint);box-shadow:0 0 0 1.5px var(--asphalt-3) inset}
+.btn.red{background:transparent;color:var(--red);box-shadow:0 0 0 1.5px var(--asphalt-3) inset}
+.btn.sm{height:44px;font-size:16px;border-radius:11px}
+.btn:disabled{opacity:.5}
+
+/* Separador: línea discontinua de carretera */
+.lane{height:4px;margin:26px 0 20px;background:repeating-linear-gradient(90deg,var(--paint) 0 34px,transparent 34px 60px);opacity:.75;border-radius:2px}
+
+.find{position:relative;margin-bottom:12px}
+.find input{width:100%;height:48px;border-radius:12px;border:0;background:var(--asphalt-2);padding:0 14px 0 42px;outline:none;
+  box-shadow:0 0 0 1.5px var(--asphalt-3) inset}
+.find input:focus{box-shadow:0 0 0 1.5px var(--amber) inset}
+.find input::placeholder{color:var(--paint-faint)}
+.find svg{position:absolute;left:14px;top:14px;width:20px;height:20px;color:var(--paint-faint)}
+.brands{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:16px}
+.brands::-webkit-scrollbar{display:none}
+.bt{flex:none;height:34px;padding:0 14px;border-radius:8px;border:0;background:var(--asphalt-2);color:var(--paint-dim);
+  font:600 15px/1 var(--cond);letter-spacing:.1em;text-transform:uppercase;box-shadow:0 0 0 1.5px var(--asphalt-3) inset}
+.bt.on{background:var(--paint);color:var(--asphalt);box-shadow:none}
+
+.head{display:flex;justify-content:space-between;align-items:baseline;font:600 13px/1 var(--cond);letter-spacing:.14em;
+  text-transform:uppercase;color:var(--paint-dim);margin:0 2px 6px}
+
+.item{border-bottom:1.5px dashed var(--asphalt-3)}
+.item-main{display:grid;grid-template-columns:74px 1fr 34px;gap:12px;align-items:center;width:100%;padding:14px 2px;background:none;border:0;text-align:left}
+.km{font-family:var(--cond);font-weight:700;line-height:.9}
+.km .n{font-size:34px}
+.km .u{font-size:15px;color:var(--paint-dim);margin-left:2px}
+.km .s{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--paint-faint);text-transform:uppercase;margin-top:4px}
+.it-name{font:600 21px/1.1 var(--cond);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it-sub{font-size:13px;color:var(--paint-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.it-sub .a{color:var(--amber)}
+.arrow{width:30px;height:30px;color:var(--paint-dim);transition:transform .4s}
+.arrow.back{color:var(--paint-faint)}
+.more{display:none;padding:0 2px 16px}
+.item.open .more{display:block}
+.more .txt{font-size:14px;color:var(--paint-dim);margin-bottom:10px;white-space:pre-wrap}
+.more .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+
+.empty{color:var(--paint-dim);padding:20px 2px;font-size:15px}
+
+/* Botón añadir */
+.add{position:fixed;right:max(18px,calc(50% - 252px));bottom:calc(22px + env(safe-area-inset-bottom));width:62px;height:62px;border-radius:50%;
+  border:0;background:var(--amber);color:var(--amber-ink);display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:5}
+.add svg{width:28px;height:28px}
+
+/* Hojas */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:94vh;overflow:auto;background:var(--asphalt-2);border-radius:22px 22px 0 0;
+  transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);z-index:11;padding:10px 0 calc(26px + env(safe-area-inset-bottom))}
+.sheet.on{transform:none}
+.grab{width:44px;height:4px;border-radius:2px;margin:2px auto 14px;background:repeating-linear-gradient(90deg,var(--paint-faint) 0 10px,transparent 10px 16px)}
+.sheet h3{font:700 26px/1 var(--cond);text-transform:uppercase;letter-spacing:.04em;margin:0 0 18px}
+.f{margin-bottom:12px}
+.f label{display:block;font:600 13px/1 var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--paint-dim);margin:0 2px 7px}
+.f input,.f textarea{width:100%;border-radius:11px;border:0;background:var(--asphalt);padding:13px;outline:none;box-shadow:0 0 0 1.5px var(--asphalt-3) inset}
+.f input:focus,.f textarea:focus{box-shadow:0 0 0 1.5px var(--amber) inset}
+.f textarea{min-height:80px;resize:vertical}
+.f input::placeholder,.f textarea::placeholder{color:var(--paint-faint)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.map{height:230px;border-radius:12px;overflow:hidden;margin:4px 0 8px;background:var(--asphalt);position:relative}
+.map .leaflet-control-attribution{font-size:9px}
+.maphint{font-size:13px;color:var(--paint-dim);margin:0 2px 12px}
+.maphint.ok{color:var(--amber)}
+.stack{display:grid;gap:10px;margin-top:6px}
+.block{padding:16px 0;border-top:1.5px dashed var(--asphalt-3)}
+.block:first-of-type{border-top:0;padding-top:0}
+.block h4{font:600 19px/1 var(--cond);text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
+.block p{margin:0 0 12px;color:var(--paint-dim);font-size:14px}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.switch input{appearance:none;width:52px;height:30px;border-radius:15px;background:var(--asphalt-3);position:relative;transition:.2s;flex:none;margin:0}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--paint);transition:.2s}
+.switch input:checked{background:var(--amber)}
+.switch input:checked::after{left:25px;background:var(--amber-ink)}
+
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:var(--paint);color:var(--asphalt);
+  padding:12px 18px;border-radius:12px;font-weight:600;font-size:15px;opacity:0;transition:.25s;z-index:30;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">
+      <svg class="lamp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M3 21h14M8 8h4v4H8zM15 11h1.5a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 0 3 0V9l-2.5-2.5"/></svg>
+      <span class="word">Reserva</span>
+    </div>
+    <span class="sp"></span>
+    <button class="ghost" id="btnSettings" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+  </header>
+
+  <div class="where" id="where"></div>
+  <section id="hero"></section>
+
+  <div class="lane"></div>
+
+  <div class="find">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Nombre, marca o pueblo" autocomplete="off">
+  </div>
+  <div class="brands" id="brands"></div>
+  <div class="head"><span>Por distancia</span><span id="count"></span></div>
+  <div id="list"></div>
+</div>
+
+<button class="add" id="btnAdd" aria-label="Añadir gasolinera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+<div class="scrim" id="scrim"></div>
+
+<!-- Añadir / editar -->
+<div class="sheet" id="sheetEdit"><div class="wrap">
+  <div class="grab"></div>
+  <h3 id="editTitle">Nueva gasolinera</h3>
+  <div class="f"><label>Nombre</label><input id="fNombre" placeholder="Repsol Área Los Olivos"></div>
+  <div class="two">
+    <div class="f"><label>Marca</label><input id="fMarca" placeholder="Repsol, Cepsa…" list="marcas"></div>
+    <div class="f"><label>Teléfono</label><input id="fTel" type="tel" placeholder="Opcional"></div>
+  </div>
+  <datalist id="marcas"></datalist>
+  <div class="f"><label>Dirección, enlace de Maps o coordenadas</label><input id="fDir" placeholder="Calle, nº y localidad"></div>
+  <div class="two">
+    <button class="btn line sm" id="btnGeocode">Buscar</button>
+    <button class="btn line sm" id="btnHere">Estoy aquí</button>
+  </div>
+  <div class="map" id="map"></div>
+  <div class="maphint" id="mapHint">Busca la dirección o toca el mapa. Arrastra la chincheta hasta el surtidor.</div>
+  <div class="f"><label>Descuento</label><input id="fDesc" placeholder="10 cts/l con tarjeta"></div>
+  <div class="f"><label>Notas</label><textarea id="fNotas" placeholder="Horario, tarjeta, contacto…"></textarea></div>
+  <div class="stack">
+    <button class="btn amber" id="btnSave">Guardar</button>
+    <button class="btn red sm hidden" id="btnDelete">Eliminar</button>
+    <button class="btn line sm" data-close>Cancelar</button>
+  </div>
+</div></div>
+
+<!-- Otro sitio -->
+<div class="sheet" id="sheetPlace"><div class="wrap">
+  <div class="grab"></div>
+  <h3>Mirar desde otro sitio</h3>
+  <div class="f"><label>Localidad o dirección</label><input id="placeQ" placeholder="Valdepeñas, Ciudad Real"></div>
+  <div class="stack">
+    <button class="btn amber" id="btnPlaceGo">Buscar</button>
+    <button class="btn line sm" id="btnPlaceGps">Volver a mi posición</button>
+  </div>
+</div></div>
+
+<!-- Ajustes -->
+<div class="sheet" id="sheetSettings"><div class="wrap">
+  <div class="grab"></div>
+  <h3>Ajustes</h3>
+  <div class="block">
+    <div class="switch"><div><h4>Kilómetros por carretera</h4><p style="margin:0">Km y minutos reales en coche. Apagado, se mide en línea recta.</p></div><input type="checkbox" id="optRoad"></div>
+  </div>
+  <div class="block">
+    <h4>Guardado en GitHub</h4>
+    <p id="tokenState"></p>
+    <div class="two"><button class="btn line sm" id="btnToken">Token</button><button class="btn line sm" id="btnReload">Recargar lista</button></div>
+  </div>
+  <div class="block">
+    <h4>Importar o exportar</h4>
+    <p>Sube una lista en JSON de golpe o descarga una copia.</p>
+    <div class="two"><button class="btn line sm" id="btnImport">Importar</button><button class="btn line sm" id="btnExport">Exportar</button></div>
+    <input type="file" id="fileImport" accept="application/json,.json" class="hidden">
+  </div>
+  <div class="block">
+    <div class="stack"><button class="btn red sm" id="btnWipe">Borrar todas</button><button class="btn line sm" data-close>Cerrar</button></div>
+  </div>
+</div></div>
+
+<!-- Token de GitHub -->
+<div class="sheet" id="sheetToken"><div class="wrap">
+  <div class="grab"></div>
+  <h3>Conectar GitHub</h3>
+  <p style="color:var(--paint-dim);font-size:15px;margin:-6px 0 16px">Para guardar cambios en la lista. Ver la lista no lo necesita. Se pide una vez en cada móvil.</p>
+  <div class="f"><label>Token de GitHub</label><input id="tokenIn" type="password" placeholder="github_pat_…" autocomplete="off"></div>
+  <div class="stack">
+    <button class="btn amber" id="btnTokenSave">Guardar y continuar</button>
+    <button class="btn red sm" id="btnTokenOff">Quitar token de este móvil</button>
+    <button class="btn line sm" data-close>Cancelar</button>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* =========================================================
+   La lista vive en estaciones.json dentro del repositorio.
+   Cualquier navegador la lee de ahí. Para guardar cambios hace
+   falta un token de GitHub (se pide una vez en cada móvil).
+   ========================================================= */
+const REPO = { owner: 'leomachine', repo: 'reserva', branch: 'main', path: 'estaciones.json' };
+const API = `https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${REPO.path}`;
+
+const LS = { cache:'reserva.cache', token:'reserva.ghToken', road:'reserva.road' };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch{ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} }
+};
+const hasXY = e => Number.isFinite(e?.lat) && Number.isFinite(e?.lng);
+
+let estaciones = [];
+let loaded = false, offline = false;
+
+/* ---------- GitHub como base de datos ---------- */
+const b64dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
+function b64enc(str){
+  const bytes = new TextEncoder().encode(str); let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+const ghHeaders = () => { const t = store.get(LS.token, ''); return { Accept: 'application/vnd.github+json', ...(t ? { Authorization: `Bearer ${t}` } : {}) }; };
+const withIds = arr => (Array.isArray(arr) ? arr : []).map(e => ({ ...e, id: e.id || uid() }));
+
+async function fetchRemote(){
+  const r = await fetch(`${API}?ref=${REPO.branch}&t=${Date.now()}`, { headers: ghHeaders(), cache: 'no-store' });
+  if (r.status === 404) return { list: [], sha: null };
+  if (!r.ok) throw new Error(r.status);
+  const j = await r.json();
+  return { list: withIds(JSON.parse(b64dec(j.content) || '[]')), sha: j.sha };
+}
+async function loadList(){
+  try{
+    const { list } = await fetchRemote();
+    estaciones = list; offline = false; store.set(LS.cache, list);
+  }catch{
+    try{ estaciones = withIds(await (await fetch(`${REPO.path}?t=${Date.now()}`, { cache: 'no-store' })).json()); offline = false; }
+    catch{ estaciones = withIds(store.get(LS.cache, [])); offline = true; }
+  }
+  loaded = true; render(); maybeRoad(true);
+}
+
+/* Aplica un cambio sobre la última versión del repo y la guarda (reintenta si alguien guardó a la vez) */
+let pendingOp = null;
+async function commit(op, message){
+  if (!store.get(LS.token, '')){ pendingOp = { op, message }; openSheet('#sheetToken'); return false; }
+  for (let intento = 0; intento < 3; intento++){
+    try{
+      const { list, sha } = await fetchRemote();
+      const next = op(list);
+      const r = await fetch(API, { method: 'PUT', headers: { ...ghHeaders(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message, branch: REPO.branch, content: b64enc(JSON.stringify(next, null, 2) + '\n'), ...(sha ? { sha } : {}) }) });
+      if (r.status === 409 || r.status === 422) continue;
+      if (r.status === 401 || r.status === 403){ store.set(LS.token, ''); toast('El token no vale o no tiene permiso de escritura'); pendingOp = { op, message }; openSheet('#sheetToken'); return false; }
+      if (!r.ok) throw new Error(r.status);
+      estaciones = next; store.set(LS.cache, next); offline = false; render(); maybeRoad(true);
+      return true;
+    }catch(e){ if (intento === 2){ toast('No se pudo guardar. Revisa la conexión'); return false; } }
+  }
+  toast('No se pudo guardar'); return false;
+}
+
+let pos = null, heading = null, watchId = null, gpsState = 'wait';
+let road = {}, roadFrom = null, roadBusy = false;
+let marca = '', openId = null, editId = null, draft = null;
+
+/* ---------- Geometría ---------- */
+const toR = x => x * Math.PI / 180;
+function dist(a, b){
+  const dLat = toR(b.lat - a.lat), dLng = toR(b.lng - a.lng);
+  const h = Math.sin(dLat/2)**2 + Math.cos(toR(a.lat))*Math.cos(toR(b.lat))*Math.sin(dLng/2)**2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+function bearing(a, b){
+  const y = Math.sin(toR(b.lng - a.lng)) * Math.cos(toR(b.lat));
+  const x = Math.cos(toR(a.lat))*Math.sin(toR(b.lat)) - Math.sin(toR(a.lat))*Math.cos(toR(b.lat))*Math.cos(toR(b.lng - a.lng));
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+function dir(e){
+  if (!pos || !hasXY(e)) return null;
+  const b = bearing(pos, e);
+  if (heading != null){
+    const rel = ((b - heading + 540) % 360) - 180;
+    const a = Math.abs(rel);
+    return { rot: rel, back: a > 120, txt: a <= 30 ? 'de frente' : a > 120 ? 'queda atrás' : rel > 0 ? 'a la derecha' : 'a la izquierda' };
+  }
+  return { rot: b, back: false, txt: 'al ' + ['N','NE','E','SE','S','SO','O','NO'][Math.round(b / 45) % 8] };
+}
+const kmParts = km => km < 1 ? [String(Math.round(km * 1000 / 10) * 10), 'm'] : [km < 10 ? km.toFixed(1).replace('.', ',') : String(Math.round(km)), 'km'];
+const fmtMin = m => m < 60 ? `${Math.round(m)} min` : `${Math.floor(m/60)} h ${String(Math.round(m%60)).padStart(2,'0')} min`;
+const gmaps = e => `https://www.google.com/maps/dir/?api=1&destination=${e.lat},${e.lng}&travelmode=driving`;
+const waze = e => `https://waze.com/ul?ll=${e.lat},${e.lng}&navigate=yes`;
+
+function toast(m, ms = 2600){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), ms); }
+
+function parseCoords(text){
+  if (!text) return null;
+  let t = text; try{ t = decodeURIComponent(text); }catch{}
+  const pats = [/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/, /@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/,
+    /[?&](?:q|ll|query|destination)=(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/, /^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/];
+  for (const p of pats){ const m = t.match(p); if (m) return { lat: +m[1], lng: +m[2] }; }
+  return null;
+}
+let lastGeo = 0;
+async function geocode(q){
+  const w = Math.max(0, 1100 - (Date.now() - lastGeo)); if (w) await new Promise(r => setTimeout(r, w));
+  lastGeo = Date.now();
+  const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=es&q=${encodeURIComponent(q)}`);
+  if (!r.ok) throw new Error('geo');
+  const j = await r.json();
+  return j[0] ? { lat: +j[0].lat, lng: +j[0].lon, label: j[0].display_name } : null;
+}
+
+/* ---------- GPS ---------- */
+function startGps(){
+  if (!('geolocation' in navigator)){ gpsState = 'none'; return render(); }
+  if (watchId != null) navigator.geolocation.clearWatch(watchId);
+  gpsState = 'wait'; render();
+  watchId = navigator.geolocation.watchPosition(p => {
+    const c = p.coords;
+    pos = { lat: c.latitude, lng: c.longitude, acc: c.accuracy, manual: false };
+    if (c.heading != null && !isNaN(c.heading) && (c.speed ?? 0) > 1.5) heading = c.heading;
+    else if ((c.speed ?? 0) < 0.5) heading = null;
+    gpsState = 'live'; render(); maybeRoad();
+  }, err => {
+    if (pos && !pos.manual) return;
+    gpsState = err.code === 1 ? 'denied' : 'none'; render();
+  }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
+}
+function stopGps(){ if (watchId != null){ navigator.geolocation.clearWatch(watchId); watchId = null; } }
+
+/* ---------- Carretera (OSRM) ---------- */
+async function maybeRoad(force){
+  if (!store.get(LS.road, true) || !pos || roadBusy) return;
+  if (!force && roadFrom && dist(roadFrom, pos) < 0.4 && Date.now() - roadFrom.t < 120000) return;
+  const cand = estaciones.filter(hasXY).map(e => ({ e, km: dist(pos, e) })).sort((a, b) => a.km - b.km).slice(0, 8);
+  if (!cand.length) return;
+  roadBusy = true;
+  const from = { lat: pos.lat, lng: pos.lng, t: Date.now() };
+  try{
+    const pts = [`${pos.lng},${pos.lat}`, ...cand.map(c => `${c.e.lng},${c.e.lat}`)].join(';');
+    const j = await (await fetch(`https://router.project-osrm.org/table/v1/driving/${pts}?sources=0&annotations=duration,distance`)).json();
+    if (j.code === 'Ok'){
+      road = {};
+      cand.forEach((c, i) => { const d = j.distances?.[0]?.[i+1], t = j.durations?.[0]?.[i+1]; if (d != null && t != null) road[c.e.id] = { km: d/1000, min: t/60 }; });
+      roadFrom = from; render();
+    }
+  }catch{}
+  roadBusy = false;
+}
+
+/* ---------- Pintar ---------- */
+const svgPump = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M3 21h14M8 8h4v4H8zM15 11h1.5a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 0 3 0V9l-2.5-2.5"/></svg>';
+const svgArrow = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 19 20 12 16 5 20z"/></svg>';
+const svgClock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const svgNav = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 11 22 2l-9 19-2-8z"/></svg>';
+
+function ranked(){
+  const q = $('#q').value.trim().toLowerCase();
+  return estaciones
+    .filter(e => !marca || (e.marca || '').toLowerCase() === marca)
+    .filter(e => !q || [e.nombre, e.marca, e.direccion, e.notas, e.descuento].join(' ').toLowerCase().includes(q))
+    .map(e => { const r = road[e.id]; const line = pos && hasXY(e) ? dist(pos, e) : null;
+      return { e, km: r ? r.km : line, min: r ? r.min : null, d: dir(e) }; })
+    .sort((a, b) => (a.km ?? 1e9) - (b.km ?? 1e9) || String(a.e.nombre).localeCompare(b.e.nombre));
+}
+
+function renderWhere(){
+  const w = $('#where');
+  if (pos?.manual) w.innerHTML = `<span>Mirando desde <b>${esc(pos.label)}</b></span><button id="wBack">Mi posición</button>`;
+  else if (gpsState === 'live') w.innerHTML = `<span>Tu posición <b>±${Math.round(pos.acc)} m</b>${heading != null ? ' · en marcha' : ''}</span><button id="wPlace">Otro sitio</button>`;
+  else if (gpsState === 'denied') w.innerHTML = `<span>Sin permiso de ubicación</span><button id="wPlace">Otro sitio</button>`;
+  else if (gpsState === 'none') w.innerHTML = `<span>Sin señal de ubicación</span><button id="wRetry">Reintentar</button>`;
+  else w.innerHTML = `<span>Localizándote…</span><button id="wPlace">Otro sitio</button>`;
+}
+
+function render(){
+  renderWhere(); renderBrands();
+  const items = ranked();
+  $('#count').textContent = (offline ? 'sin conexión · ' : '') + (estaciones.length ? `${items.length}/${estaciones.length}` : '');
+  const best = items.find(i => i.km != null);
+  const hero = $('#hero');
+
+  if (!loaded){
+    hero.innerHTML = `<div class="sign blank"><div class="sign-in"><div class="sign-row"><span class="picto">${svgPump}</span></div><div class="sign-name" style="margin-top:14px">Cargando la lista…</div></div></div>`;
+  } else if (!estaciones.length){
+    hero.innerHTML = `<div class="sign blank"><div class="sign-in"><div class="sign-row"><span class="picto">${svgPump}</span></div>
+      <div class="sign-name" style="margin-top:14px">Sin gasolineras todavía</div><p>Añade la primera con el botón ámbar.</p></div></div>`;
+  } else if (!pos){
+    const t = gpsState === 'denied' ? 'Activa la ubicación' : gpsState === 'none' ? 'Sin ubicación' : 'Localizándote';
+    const p = gpsState === 'denied' ? 'Permite la ubicación para este sitio en los ajustes del navegador, o mira desde otro sitio.' : 'En cuanto haya señal verás la más cercana.';
+    hero.innerHTML = `<div class="sign blank"><div class="sign-in"><div class="sign-row"><span class="picto">${svgPump}</span></div>
+      <div class="sign-name" style="margin-top:14px">${t}</div><p>${p}</p></div></div>`;
+  } else if (!best){
+    hero.innerHTML = `<div class="sign blank"><div class="sign-in"><div class="sign-name">Ninguna coincide</div><p>Quita el filtro o la búsqueda.</p></div></div>`;
+  } else {
+    const e = best.e, [n, u] = kmParts(best.km), d = best.d;
+    hero.innerHTML = `
+      <div class="sign"><div class="sign-in">
+        <div class="sign-row">
+          <span class="picto">${svgPump}</span>
+          <span class="brand">${esc(e.marca || 'Gasolinera')}</span>
+          <span class="sign-km"><span class="n">${n}</span><span class="u">${u}</span></span>
+        </div>
+        <div class="sign-name">${esc(e.nombre || e.direccion || 'Sin nombre')}</div>
+        <div class="sign-meta">
+          ${best.min != null ? `<span>${svgClock}${fmtMin(best.min)}</span>` : `<span>en línea recta</span>`}
+          ${d ? `<span><span style="display:inline-block;width:15px;height:15px;transform:rotate(${d.rot}deg)">${svgArrow}</span>${d.txt}</span>` : ''}
+          ${e.direccion && e.nombre ? `<span>${esc(e.direccion)}</span>` : ''}
+        </div>
+        ${e.descuento ? `<div class="deal">${esc(e.descuento)}</div>` : ''}
+      </div></div>
+      <div class="go">
+        <a class="btn amber" href="${gmaps(e)}" target="_blank" rel="noopener">${svgNav}Llévame</a>
+        <a class="btn dark" href="${waze(e)}" target="_blank" rel="noopener">Waze</a>
+      </div>`;
+  }
+
+  const list = $('#list');
+  if (!estaciones.length){ list.innerHTML = ''; return; }
+  if (!items.length){ list.innerHTML = `<div class="empty">Nada con ese filtro.</div>`; return; }
+  list.innerHTML = items.map(it => {
+    const e = it.e, d = it.d;
+    const km = it.km == null ? `<span class="n">–</span><span class="s">${hasXY(e) ? '' : 'sin ubicar'}</span>`
+      : (([n, u]) => `<span class="n">${n}</span><span class="u">${u}</span><span class="s">${it.min != null ? fmtMin(it.min) : 'recta'}</span>`)(kmParts(it.km));
+    const sub = [e.marca && esc(e.marca), e.descuento && `<span class="a">${esc(e.descuento)}</span>`].filter(Boolean).join(' · ') || esc(e.direccion || '');
+    return `<div class="item ${openId === e.id ? 'open' : ''}">
+      <button class="item-main" data-toggle="${e.id}">
+        <span class="km">${km}</span>
+        <span style="min-width:0"><div class="it-name">${esc(e.nombre || e.direccion || 'Sin nombre')}</div><div class="it-sub">${sub}</div></span>
+        <span>${d ? `<span class="arrow ${d.back ? 'back' : ''}" style="display:block;transform:rotate(${d.rot}deg)" title="${d.txt}">${svgArrow}</span>` : ''}</span>
+      </button>
+      <div class="more">
+        ${e.direccion ? `<div class="txt">${esc(e.direccion)}</div>` : ''}
+        ${e.notas ? `<div class="txt">${esc(e.notas)}</div>` : ''}
+        <div class="acts">
+          ${hasXY(e) ? `<a class="btn amber sm" href="${gmaps(e)}" target="_blank" rel="noopener">Ir</a><a class="btn dark sm" href="${waze(e)}" target="_blank" rel="noopener">Waze</a>` : '<span></span><span></span>'}
+          ${e.tel ? `<a class="btn line sm" href="tel:${esc(e.tel.replace(/\s/g, ''))}">Llamar</a>` : `<button class="btn line sm" data-edit="${e.id}">Editar</button>`}
+        </div>
+        ${e.tel ? `<button class="btn line sm" style="width:100%;margin-top:8px" data-edit="${e.id}">Editar</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderBrands(){
+  const ms = [...new Set(estaciones.map(e => (e.marca || '').trim()).filter(Boolean))].sort();
+  $('#marcas').innerHTML = ms.map(m => `<option value="${esc(m)}">`).join('');
+  const b = $('#brands');
+  if (ms.length < 2){ b.classList.add('hidden'); marca = ''; return; }
+  b.classList.remove('hidden');
+  b.innerHTML = `<button class="bt ${!marca ? 'on' : ''}" data-m="">Todas</button>` + ms.map(m => `<button class="bt ${marca === m.toLowerCase() ? 'on' : ''}" data-m="${esc(m.toLowerCase())}">${esc(m)}</button>`).join('');
+}
+
+/* ---------- Hojas ---------- */
+function openSheet(s){ $('#scrim').classList.add('on'); $(s).classList.add('on'); }
+function closeSheets(){ $('#scrim').classList.remove('on'); document.querySelectorAll('.sheet').forEach(x => x.classList.remove('on')); }
+$('#scrim').onclick = closeSheets;
+document.addEventListener('click', ev => {
+  if (ev.target.closest('[data-close]')) closeSheets();
+  if (ev.target.closest('#wPlace')){ openSheet('#sheetPlace'); setTimeout(() => $('#placeQ').focus(), 320); }
+  if (ev.target.closest('#wBack')) backToGps();
+  if (ev.target.closest('#wRetry')) startGps();
+});
+
+/* Mapa para fijar la ubicación exacta */
+let map = null, pin = null;
+function ensureMap(){
+  if (map || !window.L) return;
+  map = L.map('map', { zoomControl: false, attributionControl: true }).setView([40.2, -3.7], 5);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+  map.on('click', ev => setDraft({ lat: ev.latlng.lat, lng: ev.latlng.lng }, true));
+}
+function setDraft(c, fromMap){
+  draft = c;
+  const h = $('#mapHint');
+  if (!c){ h.classList.remove('ok'); h.textContent = 'Busca la dirección o toca el mapa. Arrastra la chincheta hasta el surtidor.'; if (pin){ pin.remove(); pin = null; } return; }
+  h.classList.add('ok'); h.textContent = `Fijada en ${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}. Arrastra para afinar.`;
+  if (!map) return;
+  if (!pin){
+    pin = L.marker([c.lat, c.lng], { draggable: true }).addTo(map);
+    pin.on('dragend', () => { const ll = pin.getLatLng(); setDraft({ lat: ll.lat, lng: ll.lng }, true); });
+  } else pin.setLatLng([c.lat, c.lng]);
+  if (!fromMap) map.setView([c.lat, c.lng], 17);
+}
+function openEdit(id){
+  editId = id || null;
+  const e = estaciones.find(x => x.id === id) || {};
+  $('#editTitle').textContent = id ? 'Editar' : 'Nueva gasolinera';
+  $('#fNombre').value = e.nombre || ''; $('#fMarca').value = e.marca || ''; $('#fTel').value = e.tel || '';
+  $('#fDir').value = e.direccion || ''; $('#fDesc').value = e.descuento || ''; $('#fNotas').value = e.notas || '';
+  $('#btnDelete').classList.toggle('hidden', !id);
+  openSheet('#sheetEdit');
+  ensureMap();
+  setTimeout(() => {
+    if (!map) return;
+    map.invalidateSize();
+    if (hasXY(e)) setDraft({ lat: e.lat, lng: e.lng });
+    else { setDraft(null); map.setView(pos ? [pos.lat, pos.lng] : [40.2, -3.7], pos ? 13 : 5); }
+  }, 320);
+}
+$('#btnAdd').onclick = () => openEdit();
+$('#fDir').addEventListener('input', () => { const c = parseCoords($('#fDir').value); if (c) setDraft(c); });
+$('#btnGeocode').onclick = async () => {
+  const v = $('#fDir').value.trim();
+  if (!v) return toast('Escribe la dirección');
+  const c = parseCoords(v); if (c) return setDraft(c);
+  if (/goo\.gl|maps\.app/.test(v)) return toast('Los enlaces cortos no llevan coordenadas. Ábrelo y copia el enlace largo, o fija la chincheta en el mapa', 4000);
+  const b = $('#btnGeocode'); b.disabled = true; b.textContent = 'Buscando…';
+  try{ const g = await geocode(v); g ? (setDraft(g), toast('Comprueba la chincheta y arrástrala si hace falta')) : toast('No la encuentro. Prueba con calle y localidad, o toca el mapa'); }
+  catch{ toast('Sin conexión'); }
+  b.disabled = false; b.textContent = 'Buscar';
+};
+$('#btnHere').onclick = () => {
+  if (pos && !pos.manual) return setDraft({ lat: pos.lat, lng: pos.lng });
+  navigator.geolocation?.getCurrentPosition(p => setDraft({ lat: p.coords.latitude, lng: p.coords.longitude }),
+    () => toast('No tengo tu ubicación'), { enableHighAccuracy: true, timeout: 15000 });
+};
+$('#btnSave').onclick = async () => {
+  const d = { nombre: $('#fNombre').value.trim(), marca: $('#fMarca').value.trim(), tel: $('#fTel').value.trim(),
+    direccion: $('#fDir').value.trim(), descuento: $('#fDesc').value.trim(), notas: $('#fNotas').value.trim() };
+  if (!d.nombre && !d.direccion) return toast('Pon al menos nombre o dirección');
+  if (!draft && !map && d.direccion){ draft = parseCoords(d.direccion); if (!draft){ try{ draft = await geocode(d.direccion); }catch{} } }
+  if (!draft) return toast('Fija la ubicación en el mapa antes de guardar');
+  d.lat = +draft.lat.toFixed(6); d.lng = +draft.lng.toFixed(6);
+  const id = editId || uid();
+  const b = $('#btnSave'); b.disabled = true; b.textContent = 'Guardando…';
+  const ok = await commit(list => {
+    const i = list.findIndex(x => x.id === id);
+    if (i >= 0) list[i] = { ...list[i], ...d }; else list.push({ id, ...d });
+    return list;
+  }, `${editId ? 'Editar' : 'Añadir'}: ${d.nombre || d.direccion}`);
+  b.disabled = false; b.textContent = 'Guardar';
+  if (ok){ closeSheets(); toast('Guardada'); }
+};
+$('#btnDelete').onclick = async () => {
+  const e = estaciones.find(x => x.id === editId);
+  if (!confirm(`¿Eliminar ${e?.nombre || 'esta gasolinera'}?`)) return;
+  const id = editId;
+  if (await commit(list => list.filter(x => x.id !== id), `Eliminar: ${e?.nombre || id}`)){ closeSheets(); toast('Eliminada'); }
+};
+
+$('#list').addEventListener('click', ev => {
+  const ed = ev.target.closest('[data-edit]'); if (ed) return openEdit(ed.dataset.edit);
+  const tg = ev.target.closest('[data-toggle]'); if (tg){ openId = openId === tg.dataset.toggle ? null : tg.dataset.toggle; render(); }
+});
+$('#brands').addEventListener('click', ev => { const b = ev.target.closest('[data-m]'); if (b){ marca = b.dataset.m; render(); } });
+$('#q').addEventListener('input', render);
+
+/* Otro sitio */
+$('#btnPlaceGo').onclick = async () => {
+  const v = $('#placeQ').value.trim(); if (!v) return;
+  const b = $('#btnPlaceGo'); b.disabled = true; b.textContent = 'Buscando…';
+  try{
+    const g = parseCoords(v) || await geocode(v);
+    if (!g) toast('No encuentro ese sitio');
+    else { stopGps(); heading = null; pos = { lat: g.lat, lng: g.lng, manual: true, label: v }; road = {}; roadFrom = null; closeSheets(); render(); maybeRoad(true); }
+  }catch{ toast('Sin conexión'); }
+  b.disabled = false; b.textContent = 'Buscar';
+};
+$('#placeQ').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnPlaceGo').click(); });
+function backToGps(){ pos = null; road = {}; roadFrom = null; closeSheets(); startGps(); }
+$('#btnPlaceGps').onclick = backToGps;
+
+/* Ajustes */
+$('#btnSettings').onclick = () => { $('#optRoad').checked = store.get(LS.road, true); paintToken(); openSheet('#sheetSettings'); };
+$('#optRoad').onchange = e => { store.set(LS.road, e.target.checked); road = {}; roadFrom = null; render(); maybeRoad(true); };
+$('#btnExport').onclick = async () => {
+  const json = JSON.stringify(estaciones.map(({ id, ...r }) => r), null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const file = new File([blob], 'reserva-gasolineras.json', { type: 'application/json' });
+  if (navigator.canShare?.({ files: [file] })){ try{ await navigator.share({ files: [file] }); return; }catch{} }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+};
+$('#btnImport').onclick = () => $('#fileImport').click();
+$('#fileImport').onchange = async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  try{
+    const arr = JSON.parse(await f.text()); if (!Array.isArray(arr)) throw 0;
+    const add = arr.map(e => ({ ...e, id: uid(), lat: e.lat != null ? +e.lat : undefined, lng: e.lng != null ? +e.lng : undefined }));
+    const replace = estaciones.length && confirm(`Importar ${add.length}. ¿Sustituir las ${estaciones.length} actuales? Cancelar las añade.`);
+    if (await commit(list => replace ? add : list.concat(add), `Importar ${add.length} gasolineras`)){ closeSheets(); toast(`${add.length} importadas`); }
+  }catch{ toast('Ese archivo no vale'); }
+  ev.target.value = '';
+};
+$('#btnWipe').onclick = async () => {
+  if (!estaciones.length || !confirm(`Se borran las ${estaciones.length} gasolineras para todos. ¿Seguro?`)) return;
+  if (await commit(() => [], 'Vaciar lista')){ closeSheets(); toast('Lista vacía'); }
+};
+
+/* Token */
+function paintToken(){ $('#tokenState').textContent = store.get(LS.token, '') ? 'Conectado. Los cambios se guardan en el repositorio y los ve cualquier navegador.' : 'Sin token en este móvil: puedes ver la lista pero no cambiarla.'; }
+$('#btnToken').onclick = () => { closeSheets(); setTimeout(() => openSheet('#sheetToken'), 50); };
+$('#btnReload').onclick = async () => { await loadList(); toast(offline ? 'Sin conexión: lista guardada' : 'Lista al día'); };
+$('#btnTokenSave').onclick = async () => {
+  const t = $('#tokenIn').value.trim(); if (!t) return toast('Pega el token');
+  store.set(LS.token, t); $('#tokenIn').value = '';
+  const p = pendingOp; pendingOp = null; closeSheets();
+  if (p){ if (await commit(p.op, p.message)) toast('Guardado'); } else toast('Token guardado en este móvil');
+};
+$('#btnTokenOff').onclick = () => { store.set(LS.token, ''); pendingOp = null; closeSheets(); toast('Token quitado'); };
+
+window.openEdit = openEdit;
+render(); startGps(); loadList();
+setInterval(() => { if (!document.hidden) loadList(); }, 5 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && pos && !pos.manual) maybeRoad(); });
+</script>
+</body>
+</html>
