@@ -66,5 +66,15 @@
     "lat": 41.488687,
     "lng": -1.379822,
     "localidad": "Zaragoza, Aragón"
+  },
+  {
+    "id": "0uis95vw8fca",
+    "nombre": "CHEAPOIL",
+    "descuento": "",
+    "direccion": "Brunete, Comunidad de Madrid",
+    "lat": 40.396517,
+    "lng": -3.993783,
+    "marca": "Ballenoil",
+    "localidad": "Comunidad de Madrid, Madrid"
   }
 ]
