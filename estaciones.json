@@ -16,5 +16,13 @@
     "lat": 41.532199,
     "lng": 2.104631,
     "marca": "Repsol"
+  },
+  {
+    "id": "7szijgx3p3s9",
+    "nombre": "Popular Price Oil",
+    "descuento": "",
+    "direccion": "Avenida de los Reyes Católicos, Alfafar, Valencia",
+    "lat": 39.417402,
+    "lng": -0.378908
   }
 ]
