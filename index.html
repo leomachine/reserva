@@ -387,12 +387,17 @@ function parseCoords(text){
 /* ---------- Ubicación compartida o copiada ---------- */
 async function nearestFuel(c){
   const q = `[out:json][timeout:10];nwr(around:200,${c.lat},${c.lng})[amenity=fuel];out center tags;`;
-  try{
-    const j = await (await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q) })).json();
+  const hosts = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+    'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+  for (const u of hosts) try{
+    const r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(q) });
+    if (!r.ok) continue;
+    const j = await r.json();
     const els = (j.elements || []).map(e => ({ lat: e.lat ?? e.center?.lat, lng: e.lon ?? e.center?.lon, t: e.tags || {} }))
       .filter(e => Number.isFinite(e.lat)).sort((a, b) => dist(c, a) - dist(c, b));
     return els[0] || null;
-  }catch{ return null; }
+  }catch{}
+  return null;
 }
 async function reverseAddr(c){
   try{
