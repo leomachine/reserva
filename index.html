@@ -74,6 +74,20 @@ a{color:inherit}
 .btn.line{background:transparent;color:var(--paint);box-shadow:0 0 0 1.5px var(--asphalt-3) inset}
 .btn:disabled{opacity:.55}
 .go{margin:14px 0 6px}
+/* Mapa de cobertura */
+.cover{position:relative;height:250px;border-radius:16px;overflow:hidden;margin-bottom:16px;background:#0e1012;box-shadow:0 0 0 1.5px var(--asphalt-3) inset}
+.cover .leaflet-container{background:#0e1012}
+.cover-tag{position:absolute;left:10px;top:10px;z-index:500;background:rgba(22,24,26,.85);backdrop-filter:blur(6px);border-radius:8px;padding:6px 10px;
+  font:600 13px/1 var(--cond);letter-spacing:.1em;text-transform:uppercase;color:var(--paint-dim);pointer-events:none}
+.cover-tag b{color:var(--amber);font-weight:700}
+.cover-all{position:absolute;right:10px;top:10px;z-index:500;border:0;border-radius:8px;padding:7px 10px;background:rgba(22,24,26,.85);color:var(--paint);
+  font:600 13px/1 var(--cond);letter-spacing:.1em;text-transform:uppercase}
+.pin{width:30px;height:38px;position:relative}
+.pin svg{width:30px;height:38px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+.pin.best svg{width:38px;height:48px;margin:-10px 0 0 -4px}
+.me{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--sign);box-shadow:0 0 0 6px rgba(29,79,163,.3)}
+.leaflet-tooltip.lbl{background:var(--asphalt-2);color:var(--paint);border:0;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.5);font:600 14px/1.2 var(--body);padding:6px 9px}
+.leaflet-tooltip.lbl::before{display:none}
 .go .alt{display:block;margin:10px auto 0;text-align:center}
 .apps{display:grid;gap:10px}
 .app{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--asphalt);border:0;border-radius:16px;padding:14px 16px;
@@ -102,6 +116,8 @@ a{color:inherit}
 .km .u{font-size:15px;color:var(--paint-dim);margin-left:2px}
 .km .s{display:block;font-size:13px;font-weight:600;color:var(--paint-faint);margin-top:4px}
 .it-name{font:600 21px/1.1 var(--cond);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it-loc{font-size:14px;color:var(--paint-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px;display:flex;align-items:center;gap:4px}
+.it-loc svg{width:13px;height:13px;flex:none}
 .it-sub{font-size:14px;color:var(--amber);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
 .arrow{width:26px;height:26px;color:var(--paint-dim);display:block}
 .arrow.back{color:var(--paint-faint)}
@@ -172,6 +188,11 @@ a{color:inherit}
   </header>
 
   <div class="where" id="where"></div>
+  <div class="cover hidden" id="coverWrap">
+    <div id="cover" style="position:absolute;inset:0"></div>
+    <div class="cover-tag" id="coverTag"></div>
+    <button class="cover-all" id="coverAll">Ver todas</button>
+  </div>
   <section id="hero"></section>
 
   <div id="listWrap" class="hidden">
@@ -311,7 +332,7 @@ async function loadList(){
     try{ estaciones = withIds(await (await fetch(`${REPO.path}?t=${Date.now()}`, { cache: 'no-store' })).json()); }
     catch{ estaciones = withIds(store.get(LS.cache, [])); }
   }
-  loaded = true; render(); maybeRoad(true);
+  loaded = true; render(); maybeRoad(true); fillLocalities();
 }
 let pendingOp = null;
 async function commit(op, message){
@@ -436,11 +457,35 @@ async function nominatim(path){
   if (!r.ok) throw new Error('geo'); return r.json();
 }
 async function geocode(q){ const j = await nominatim(`search?limit=1&q=${encodeURIComponent(q)}`); return j[0] ? { lat: +j[0].lat, lng: +j[0].lon } : null; }
-async function reverseAddr(c){
+async function reversePlace(c){
   try{
     const a = (await nominatim(`reverse?zoom=18&lat=${c.lat}&lon=${c.lng}`)).address || {};
-    return [[a.road, a.house_number].filter(Boolean).join(' '), a.village || a.town || a.city || a.municipality, a.province || a.state].filter(Boolean).join(', ');
-  }catch{ return ''; }
+    const town = a.city || a.town || a.village || a.municipality || a.suburb || '';
+    const prov = a.province || a.state_district || a.county || a.state || '';
+    return {
+      direccion: [[a.road, a.house_number].filter(Boolean).join(' '), town, prov].filter(Boolean).join(', '),
+      localidad: [...new Set([town, prov].filter(Boolean))].join(', ')
+    };
+  }catch{ return { direccion: '', localidad: '' }; }
+}
+const reverseAddr = async c => (await reversePlace(c)).direccion;
+/* Dónde está cada gasolinera, sin tener que abrirla */
+const locCache = store.get('reserva.loc', {});
+const locKey = e => `${(+e.lat).toFixed(4)},${(+e.lng).toFixed(4)}`;
+function locOf(e){
+  if (e.localidad) return e.localidad;
+  if (locCache[locKey(e)]) return locCache[locKey(e)];
+  const p = String(e.direccion || '').split(',').map(s => s.trim()).filter(Boolean);
+  return p.length >= 2 ? [...new Set(p.slice(-2))].join(', ') : '';
+}
+let locBusy = false;
+async function fillLocalities(){
+  if (locBusy) return; locBusy = true;
+  for (const e of estaciones.filter(x => hasXY(x) && !x.localidad && !locCache[locKey(x)])){
+    const r = await reversePlace(e);
+    if (r.localidad){ locCache[locKey(e)] = r.localidad; store.set('reserva.loc', locCache); render(); }
+  }
+  locBusy = false;
 }
 const BRANDS = ['Repsol','Cepsa','Moeve','BP','Galp','Shell','Petronor','Campsa','Ballenoil','Plenoil','Petroprix','Avia','Disa','Carrefour','Alcampo','Eroski','Esclatoil','Q8','Meroil','Bonarea','Petrocat','Agla','Gasexpress','Tamoil','Easygas','Valcarce','Iberdoex','Simon Grup','Low Cost'];
 function brandIn(text){
@@ -527,6 +572,7 @@ async function maybeRoad(force){
 const svgPump = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M3 21h14M8 8h4v4H8zM15 11h1.5a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 0 3 0V9l-2.5-2.5"/></svg>';
 const svgArrow = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 19 20 12 16 5 20z"/></svg>';
 const svgClock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const svgPinSm = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
 const svgNav = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 11 22 2l-9 19-2-8z"/></svg>';
 const blankSign = (title, text) => `<div class="sign"><div class="sign-in"><span class="picto">${svgPump}</span><div class="sign-name">${title}</div>${text ? `<p>${text}</p>` : ''}</div></div>`;
 
@@ -561,6 +607,7 @@ function render(){
           <span class="sign-km"><span class="n">${n}</span><span class="u">${u}</span></span></div>
         <div class="sign-name">${esc(e.nombre || e.direccion || 'Gasolinera')}</div>
         <div class="sign-meta">
+          ${locOf(e) ? `<span>${svgPinSm}${esc(locOf(e))}</span>` : ''}
           ${best.min != null ? `<span>${svgClock}${fmtMin(best.min)} en coche</span>` : ''}
           ${d ? `<span><span style="display:inline-block;width:15px;height:15px;transform:rotate(${d.rot}deg)">${svgArrow}</span>${d.txt}</span>` : ''}
         </div>
@@ -571,6 +618,7 @@ function render(){
         ${navApp() ? `<button class="linkbtn alt" data-pick="${e.id}">Abrir con otra app</button>` : ''}
       </div>`;
   }
+  renderCover(best?.e.id);
   $('#listWrap').classList.toggle('hidden', estaciones.length < 2);
   const list = $('#list');
   if (!items.length){ list.innerHTML = `<div class="empty">Ninguna con ese nombre.</div>`; return; }
@@ -580,7 +628,7 @@ function render(){
     return `<div class="item ${openId === e.id ? 'open' : ''}">
       <button class="item-main" data-toggle="${e.id}">
         <span class="km">${km}</span>
-        <span style="min-width:0"><div class="it-name">${esc(e.nombre || e.direccion || 'Gasolinera')}</div>${e.descuento ? `<div class="it-sub">${esc(e.descuento)}</div>` : ''}</span>
+        <span style="min-width:0"><div class="it-name">${esc(e.nombre || 'Gasolinera')}</div>${locOf(e) ? `<div class="it-loc">${svgPinSm}${esc(locOf(e))}</div>` : ''}${e.descuento ? `<div class="it-sub">${esc(e.descuento)}</div>` : ''}</span>
         <span>${d ? `<span class="arrow ${d.back ? 'back' : ''}" style="transform:rotate(${d.rot}deg)">${svgArrow}</span>` : ''}</span>
       </button>
       <div class="more">
@@ -590,6 +638,49 @@ function render(){
       </div>
     </div>`;
   }).join('');
+}
+
+/* ---------- Mapa de cobertura ---------- */
+let cover = null, coverLayer = null, meMarker = null, coverKey = '';
+const pinSvg = (fill, stroke) => `<svg viewBox="0 0 30 38"><path d="M15 1C7.3 1 1 7.2 1 14.8 1 25 15 37 15 37s14-12 14-22.2C29 7.2 22.7 1 15 1z" fill="${fill}" stroke="${stroke}" stroke-width="2"/><g transform="translate(7.5 6.5) scale(.62)" fill="none" stroke="${stroke}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M3 21h14M8 8h4v4H8zM15 11h1.5a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 0 3 0V9l-2.5-2.5"/></g></svg>`;
+function fitAll(){
+  const pts = estaciones.filter(hasXY).map(e => [e.lat, e.lng]);
+  if (!cover) return;
+  if (pts.length > 1) cover.fitBounds(pts, { padding: [36, 36], maxZoom: 11 });
+  else if (pts.length === 1) cover.setView(pts[0], 10);
+  else cover.setView([40.2, -3.6], 5);
+}
+function renderCover(bestId){
+  const wrap = $('#coverWrap');
+  const withXY = estaciones.filter(hasXY);
+  wrap.classList.toggle('hidden', !loaded || !withXY.length);
+  if (!loaded || !withXY.length || !window.L) return;
+  if (!cover){
+    cover = L.map('cover', { zoomControl: false, attributionControl: true, tap: true }).setView([40.2, -3.6], 5);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd',
+      attribution: '© OpenStreetMap © CARTO' }).addTo(cover);
+    coverLayer = L.layerGroup().addTo(cover);
+    $('#coverAll').onclick = fitAll;
+  }
+  coverLayer.clearLayers();
+  withXY.forEach(e => {
+    const best = e.id === bestId;
+    const icon = L.divIcon({ className: '', html: `<div class="pin ${best ? 'best' : ''}">${pinSvg(best ? '#ffb21e' : '#1d4fa3', best ? '#1a1200' : '#ffffff')}</div>`,
+      iconSize: [30, 38], iconAnchor: [15, 37] });
+    L.marker([e.lat, e.lng], { icon, zIndexOffset: best ? 1000 : 0 })
+      .bindTooltip(`${esc(e.nombre || 'Gasolinera')}${locOf(e) ? ' · ' + esc(locOf(e)) : ''}`, { className: 'lbl', direction: 'top', offset: [0, -36] })
+      .on('click', () => openGo(e.id))
+      .addTo(coverLayer);
+  });
+  if (pos && !pos.manual){
+    const ic = L.divIcon({ className: '', html: '<div class="me"></div>', iconSize: [16, 16], iconAnchor: [8, 8] });
+    if (!meMarker) meMarker = L.marker([pos.lat, pos.lng], { icon: ic, interactive: false, zIndexOffset: 2000 }).addTo(cover);
+    else meMarker.setLatLng([pos.lat, pos.lng]);
+  } else if (meMarker){ meMarker.remove(); meMarker = null; }
+  const provs = new Set(withXY.map(e => locOf(e).split(',').pop().trim()).filter(Boolean));
+  $('#coverTag').innerHTML = `<b>${withXY.length}</b> gasolineras${provs.size ? ` · <b>${provs.size}</b> provincias` : ''}`;
+  const key = withXY.map(e => e.id + e.lat + e.lng).join('|');
+  if (key !== coverKey){ coverKey = key; setTimeout(() => { cover.invalidateSize(); fitAll(); }, 50); }
 }
 
 /* ---------- Pantallas que se abren (la X y el botón Atrás las cierran) ---------- */
@@ -657,7 +748,9 @@ async function gotPoint(c, hint, opt = {}){
   }
   if (!$('#fNombre').value && hint) $('#fNombre').value = hint;
   if (!f) toast('No sé qué gasolinera es exactamente. Mueve la chincheta encima', 4000);
-  $('#addrOut').textContent = await reverseAddr(draft) || '';
+  const rp = await reversePlace(draft);
+  draft.localidad = rp.localidad;
+  $('#addrOut').textContent = rp.direccion || '';
   if (!$('#fNombre').value) $('#fNombre').focus(); else $('#fDesc').focus();
 }
 function busy(btn, on){ btn.disabled = on; }
@@ -744,6 +837,8 @@ $('#btnSave').onclick = async () => {
   const d = { nombre, descuento: $('#fDesc').value.trim(), direccion: $('#addrOut').textContent.replace('Buscando la gasolinera…', '').trim(),
     lat: +draft.lat.toFixed(6), lng: +draft.lng.toFixed(6) };
   if (draft.marca) d.marca = draft.marca;
+  if (draft.localidad) d.localidad = draft.localidad;
+  else if (editId){ const old = estaciones.find(x => x.id === editId); if (old && old.localidad && dist(old, d) < 0.05) d.localidad = old.localidad; }
   const id = editId || uid(), b = $('#btnSave');
   b.disabled = true; b.textContent = 'Guardando…';
   const ok = await commit(list => { const i = list.findIndex(x => x.id === id); if (i >= 0) list[i] = { ...list[i], ...d }; else list.push({ id, ...d }); return list; },
