@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Reserva">
 <meta name="robots" content="noindex, nofollow">
 <title>Reserva</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316181a'/%3E%3Cpath d='M19 50V17a4 4 0 0 1 4-4h13a4 4 0 0 1 4 4v33M15 50h29M23 21h13v8H23zM40 28h4a3 3 0 0 1 3 3v9a3 3 0 0 0 6 0V23l-5-5' fill='none' stroke='%23ffb21e' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/600.css">
@@ -20,275 +20,243 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 :root{
-  --asphalt:#16181a; --asphalt-2:#1f2225; --asphalt-3:#2a2e32;
-  --paint:#f3f1ea; --paint-dim:#9ea3a6; --paint-faint:#5c6267;
+  --asphalt:#16181a; --asphalt-2:#1f2225; --asphalt-3:#2c3034;
+  --paint:#f3f1ea; --paint-dim:#a3a8ab; --paint-faint:#646a6f;
   --sign:#1d4fa3; --sign-deep:#163e83;
-  --amber:#ffb21e; --amber-ink:#1a1200;
-  --red:#ff5a4e;
+  --amber:#ffb21e; --amber-ink:#1a1200; --red:#ff6a5e;
   --cond:"Barlow Condensed","Arial Narrow",sans-serif;
   --body:"Barlow",-apple-system,system-ui,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--asphalt);color:var(--paint)}
-body{font:16px/1.4 var(--body);min-height:100vh;
-  padding:calc(env(safe-area-inset-top) + 6px) 0 calc(110px + env(safe-area-inset-bottom));
+body{font:17px/1.4 var(--body);min-height:100vh;
+  padding:calc(env(safe-area-inset-top) + 6px) 0 calc(120px + env(safe-area-inset-bottom));
   background-image:radial-gradient(rgba(255,255,255,.025) 1px,transparent 1px);background-size:3px 3px}
-button,input,textarea{font:inherit;color:inherit}
+button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:inherit}
 .wrap{max-width:540px;margin:0 auto;padding:0 18px}
+.hidden{display:none!important}
 
 /* Cabecera */
-.top{display:flex;align-items:center;gap:12px;padding:14px 0 18px}
-.logo{display:flex;align-items:center;gap:10px}
+.top{display:flex;align-items:center;gap:10px;padding:14px 0 16px}
 .lamp{width:34px;height:34px;color:var(--amber);filter:drop-shadow(0 0 8px rgba(255,178,30,.55))}
 .word{font:700 30px/1 var(--cond);letter-spacing:.02em;text-transform:uppercase}
-.top .sp{flex:1}
-.ghost{background:none;border:0;padding:8px;color:var(--paint-dim)}
-.ghost svg{width:22px;height:22px;display:block}
 
-.where{font:600 13px/1 var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--paint-dim);
-  display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.where{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:15px;color:var(--paint-dim)}
 .where b{color:var(--paint);font-weight:600}
-.where button{margin-left:auto;background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;color:var(--amber)}
+.where button{margin-left:auto;background:var(--asphalt-2);border:0;border-radius:10px;padding:8px 12px;color:var(--amber);font-weight:600;font-size:14px;
+  box-shadow:0 0 0 1.5px var(--asphalt-3) inset;white-space:nowrap}
 
 /* La señal */
-.sign{background:linear-gradient(180deg,var(--sign),var(--sign-deep));border-radius:16px;padding:7px;
-  box-shadow:0 18px 40px rgba(0,0,0,.45),0 2px 0 rgba(255,255,255,.08) inset}
+.sign{background:linear-gradient(180deg,var(--sign),var(--sign-deep));border-radius:16px;padding:7px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
 .sign-in{border:3px solid #fff;border-radius:11px;padding:16px 16px 14px}
 .sign-row{display:flex;align-items:center;gap:12px}
 .picto{width:52px;height:52px;border-radius:8px;background:#fff;color:var(--sign);display:grid;place-items:center;flex:none}
 .picto svg{width:34px;height:34px}
 .brand{font:700 15px/1 var(--cond);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
 .sign-km{margin-left:auto;text-align:right;font-family:var(--cond);font-weight:700;line-height:.85}
-.sign-km .n{font-size:64px;letter-spacing:-.01em}
+.sign-km .n{font-size:64px}
 .sign-km .u{font-size:24px;margin-left:3px}
-.sign-name{font:700 30px/1.02 var(--cond);margin:14px 0 6px;letter-spacing:.005em}
-.sign-meta{font-size:14px;opacity:.88;display:flex;flex-wrap:wrap;gap:4px 14px}
+.sign-name{font:700 30px/1.02 var(--cond);margin:14px 0 6px}
+.sign-meta{font-size:15px;opacity:.9;display:flex;flex-wrap:wrap;gap:4px 14px}
 .sign-meta span{display:inline-flex;align-items:center;gap:5px}
 .sign-meta svg{width:15px;height:15px}
 .deal{margin-top:12px;background:var(--amber);color:var(--amber-ink);border-radius:6px;padding:7px 10px;
-  font:700 16px/1.1 var(--cond);letter-spacing:.04em;text-transform:uppercase;display:inline-block}
-.sign.blank .sign-in{text-align:left}
-.sign.blank .sign-name{margin-top:0}
-.sign.blank p{margin:4px 0 0;opacity:.85;font-size:15px}
+  font:700 17px/1.1 var(--cond);letter-spacing:.04em;text-transform:uppercase;display:inline-block}
+.sign p{margin:6px 0 0;opacity:.9;font-size:16px}
 
-.go{display:grid;grid-template-columns:1fr auto;gap:10px;margin:14px 0 6px}
-.btn{height:56px;border-radius:14px;border:0;display:flex;align-items:center;justify-content:center;gap:10px;
-  text-decoration:none;font:700 19px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase}
-.btn svg{width:20px;height:20px}
+.btn{min-height:56px;border-radius:14px;border:0;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 18px;
+  text-decoration:none;font:700 20px/1 var(--cond);letter-spacing:.06em;text-transform:uppercase;width:100%}
+.btn svg{width:20px;height:20px;flex:none}
 .btn.amber{background:var(--amber);color:var(--amber-ink)}
-.btn.dark{background:var(--asphalt-3);color:var(--paint);padding:0 22px}
+.btn.dark{background:var(--asphalt-3);color:var(--paint)}
 .btn.line{background:transparent;color:var(--paint);box-shadow:0 0 0 1.5px var(--asphalt-3) inset}
-.btn.red{background:transparent;color:var(--red);box-shadow:0 0 0 1.5px var(--asphalt-3) inset}
-.btn.sm{height:44px;font-size:16px;border-radius:11px}
-.btn:disabled{opacity:.5}
+.btn:disabled{opacity:.55}
+.go{display:grid;grid-template-columns:1fr 110px;gap:10px;margin:14px 0 6px}
 
-/* Separador: línea discontinua de carretera */
-.lane{height:4px;margin:26px 0 20px;background:repeating-linear-gradient(90deg,var(--paint) 0 34px,transparent 34px 60px);opacity:.75;border-radius:2px}
+.lane{height:4px;margin:26px 0 20px;background:repeating-linear-gradient(90deg,var(--paint) 0 34px,transparent 34px 60px);opacity:.7;border-radius:2px}
 
-.find{position:relative;margin-bottom:12px}
-.find input{width:100%;height:48px;border-radius:12px;border:0;background:var(--asphalt-2);padding:0 14px 0 42px;outline:none;
-  box-shadow:0 0 0 1.5px var(--asphalt-3) inset}
+.find{position:relative;margin-bottom:6px}
+.find input{width:100%;height:50px;border-radius:12px;border:0;background:var(--asphalt-2);padding:0 14px 0 44px;outline:none;box-shadow:0 0 0 1.5px var(--asphalt-3) inset}
 .find input:focus{box-shadow:0 0 0 1.5px var(--amber) inset}
 .find input::placeholder{color:var(--paint-faint)}
-.find svg{position:absolute;left:14px;top:14px;width:20px;height:20px;color:var(--paint-faint)}
-.brands{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:16px}
-.brands::-webkit-scrollbar{display:none}
-.bt{flex:none;height:34px;padding:0 14px;border-radius:8px;border:0;background:var(--asphalt-2);color:var(--paint-dim);
-  font:600 15px/1 var(--cond);letter-spacing:.1em;text-transform:uppercase;box-shadow:0 0 0 1.5px var(--asphalt-3) inset}
-.bt.on{background:var(--paint);color:var(--asphalt);box-shadow:none}
-
-.head{display:flex;justify-content:space-between;align-items:baseline;font:600 13px/1 var(--cond);letter-spacing:.14em;
-  text-transform:uppercase;color:var(--paint-dim);margin:0 2px 6px}
+.find svg{position:absolute;left:14px;top:15px;width:20px;height:20px;color:var(--paint-faint)}
 
 .item{border-bottom:1.5px dashed var(--asphalt-3)}
-.item-main{display:grid;grid-template-columns:74px 1fr 34px;gap:12px;align-items:center;width:100%;padding:14px 2px;background:none;border:0;text-align:left}
+.item-main{display:grid;grid-template-columns:76px 1fr 30px;gap:12px;align-items:center;width:100%;padding:15px 2px;background:none;border:0;text-align:left}
 .km{font-family:var(--cond);font-weight:700;line-height:.9}
 .km .n{font-size:34px}
 .km .u{font-size:15px;color:var(--paint-dim);margin-left:2px}
-.km .s{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--paint-faint);text-transform:uppercase;margin-top:4px}
+.km .s{display:block;font-size:13px;font-weight:600;color:var(--paint-faint);margin-top:4px}
 .it-name{font:600 21px/1.1 var(--cond);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.it-sub{font-size:13px;color:var(--paint-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.it-sub .a{color:var(--amber)}
-.arrow{width:30px;height:30px;color:var(--paint-dim);transition:transform .4s}
+.it-sub{font-size:14px;color:var(--amber);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.arrow{width:26px;height:26px;color:var(--paint-dim);display:block}
 .arrow.back{color:var(--paint-faint)}
 .more{display:none;padding:0 2px 16px}
 .item.open .more{display:block}
-.more .txt{font-size:14px;color:var(--paint-dim);margin-bottom:10px;white-space:pre-wrap}
-.more .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.more .txt{font-size:15px;color:var(--paint-dim);margin-bottom:12px}
+.more .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.more .acts .btn{min-height:48px;font-size:18px}
+.linkbtn{background:none;border:0;color:var(--paint-dim);text-decoration:underline;font-size:15px;padding:12px 0 0}
+.empty{color:var(--paint-dim);padding:18px 2px;font-size:16px}
 
-.empty{color:var(--paint-dim);padding:20px 2px;font-size:15px}
+/* Botón principal fijo */
+.dock{position:fixed;left:0;right:0;bottom:0;padding:14px 18px calc(16px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,transparent,var(--asphalt) 35%);z-index:5}
+.dock .btn{max-width:504px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 
-/* Botón añadir */
-.add{position:fixed;right:max(18px,calc(50% - 252px));bottom:calc(22px + env(safe-area-inset-bottom));width:62px;height:62px;border-radius:50%;
-  border:0;background:var(--amber);color:var(--amber-ink);display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:5}
-.add svg{width:28px;height:28px}
-
-/* Hojas */
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+/* Pantallas que se abren encima */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
 .scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-height:94vh;overflow:auto;background:var(--asphalt-2);border-radius:22px 22px 0 0;
-  transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);z-index:11;padding:10px 0 calc(26px + env(safe-area-inset-bottom))}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;display:flex;flex-direction:column;background:var(--asphalt-2);border-radius:22px 22px 0 0;
+  transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);z-index:11}
 .sheet.on{transform:none}
-.grab{width:44px;height:4px;border-radius:2px;margin:2px auto 14px;background:repeating-linear-gradient(90deg,var(--paint-faint) 0 10px,transparent 10px 16px)}
-.sheet h3{font:700 26px/1 var(--cond);text-transform:uppercase;letter-spacing:.04em;margin:0 0 18px}
-.f{margin-bottom:12px}
-.f label{display:block;font:600 13px/1 var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--paint-dim);margin:0 2px 7px}
-.f input,.f textarea{width:100%;border-radius:11px;border:0;background:var(--asphalt);padding:13px;outline:none;box-shadow:0 0 0 1.5px var(--asphalt-3) inset}
-.f input:focus,.f textarea:focus{box-shadow:0 0 0 1.5px var(--amber) inset}
-.f textarea{min-height:80px;resize:vertical}
-.f input::placeholder,.f textarea::placeholder{color:var(--paint-faint)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.map{height:230px;border-radius:12px;overflow:hidden;margin:4px 0 8px;background:var(--asphalt);position:relative}
-.map .leaflet-control-attribution{font-size:9px}
-.maphint{font-size:13px;color:var(--paint-dim);margin:0 2px 12px}
-.maphint.ok{color:var(--amber)}
-.stack{display:grid;gap:10px;margin-top:6px}
-.block{padding:16px 0;border-top:1.5px dashed var(--asphalt-3)}
-.block:first-of-type{border-top:0;padding-top:0}
-.block h4{font:600 19px/1 var(--cond);text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
-.block p{margin:0 0 12px;color:var(--paint-dim);font-size:14px}
-.switch{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.switch input{appearance:none;width:52px;height:30px;border-radius:15px;background:var(--asphalt-3);position:relative;transition:.2s;flex:none;margin:0}
-.switch input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--paint);transition:.2s}
-.switch input:checked{background:var(--amber)}
-.switch input:checked::after{left:25px;background:var(--amber-ink)}
+.sheet-head{display:flex;align-items:center;gap:12px;padding:18px 18px 14px;max-width:540px;width:100%;margin:0 auto}
+.sheet-head h3{font:700 26px/1 var(--cond);text-transform:uppercase;letter-spacing:.03em;margin:0;flex:1}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--asphalt-3);display:grid;place-items:center;flex:none}
+.x svg{width:20px;height:20px}
+.sheet-body{overflow:auto;padding:0 18px calc(24px + env(safe-area-inset-bottom))}
+.sheet-body > *{max-width:504px;margin-left:auto;margin-right:auto}
+
+.choice{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--asphalt);border:0;border-radius:16px;padding:16px;margin-bottom:10px;
+  box-shadow:0 0 0 1.5px var(--asphalt-3) inset}
+.choice .ic{width:46px;height:46px;border-radius:12px;background:var(--asphalt-3);display:grid;place-items:center;flex:none;color:var(--amber)}
+.choice .ic svg{width:24px;height:24px}
+.choice b{display:block;font:700 21px/1.1 var(--cond);letter-spacing:.02em}
+.choice span{display:block;font-size:14px;color:var(--paint-dim);margin-top:2px}
+.choice:disabled{opacity:.55}
+
+.f{margin-bottom:14px}
+.f label{display:block;font-size:15px;color:var(--paint-dim);font-weight:600;margin:0 2px 7px}
+.f input{width:100%;height:54px;border-radius:12px;border:0;background:var(--asphalt);padding:0 14px;outline:none;box-shadow:0 0 0 1.5px var(--asphalt-3) inset;font-size:18px}
+.f input:focus{box-shadow:0 0 0 1.5px var(--amber) inset}
+.f input::placeholder{color:var(--paint-faint)}
+.row2{display:grid;grid-template-columns:1fr auto;gap:8px}
+.row2 .btn{width:auto;min-height:54px}
+.map{height:200px;border-radius:14px;overflow:hidden;background:var(--asphalt);margin-bottom:6px}
+.maphint{font-size:14px;color:var(--paint-dim);margin:0 2px 16px}
+.addr{font-size:15px;color:var(--paint-dim);margin:-4px 2px 16px}
+.stack{display:grid;gap:10px}
+.note{font-size:15px;color:var(--paint-dim);margin:0 0 16px}
+.note a{color:var(--amber)}
 
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:var(--paint);color:var(--asphalt);
-  padding:12px 18px;border-radius:12px;font-weight:600;font-size:15px;opacity:0;transition:.25s;z-index:30;max-width:90vw;text-align:center}
+  padding:13px 18px;border-radius:12px;font-weight:600;font-size:16px;opacity:0;transition:.25s;z-index:30;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-.hidden{display:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="logo">
-      <svg class="lamp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M3 21h14M8 8h4v4H8zM15 11h1.5a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 0 3 0V9l-2.5-2.5"/></svg>
-      <span class="word">Reserva</span>
-    </div>
-    <span class="sp"></span>
-    <button class="ghost" id="btnSettings" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+    <svg class="lamp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M3 21h14M8 8h4v4H8zM15 11h1.5a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 0 3 0V9l-2.5-2.5"/></svg>
+    <span class="word">Reserva</span>
   </header>
 
   <div class="where" id="where"></div>
   <section id="hero"></section>
 
-  <div class="lane"></div>
-
-  <div class="find">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="q" type="search" placeholder="Nombre, marca o pueblo" autocomplete="off">
+  <div id="listWrap" class="hidden">
+    <div class="lane"></div>
+    <div class="find">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Buscar gasolinera o pueblo" autocomplete="off">
+    </div>
+    <div id="list"></div>
   </div>
-  <div class="brands" id="brands"></div>
-  <div class="head"><span>Por distancia</span><span id="count"></span></div>
-  <div id="list"></div>
 </div>
 
-<button class="add" id="btnAdd" aria-label="Añadir gasolinera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+<div class="dock"><button class="btn amber" id="btnAdd">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Añadir gasolinera</button></div>
+
 <div class="scrim" id="scrim"></div>
 
 <!-- Añadir / editar -->
-<div class="sheet" id="sheetEdit"><div class="wrap">
-  <div class="grab"></div>
-  <h3 id="editTitle">Nueva gasolinera</h3>
-  <div class="f"><label>Nombre</label><input id="fNombre" placeholder="Repsol Área Los Olivos"></div>
-  <div class="two">
-    <div class="f"><label>Marca</label><input id="fMarca" placeholder="Repsol, Cepsa…" list="marcas"></div>
-    <div class="f"><label>Teléfono</label><input id="fTel" type="tel" placeholder="Opcional"></div>
+<div class="sheet" id="sheetAdd">
+  <div class="sheet-head"><h3 id="addTitle">Añadir gasolinera</h3><button class="x" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="sheet-body">
+
+    <!-- Paso 1: dónde está -->
+    <div id="step1">
+      <p class="note">¿Dónde está la gasolinera?</p>
+      <button class="choice" id="cHere">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg></span>
+        <span><b>Estoy en ella ahora</b><span>Usa tu ubicación</span></span>
+      </button>
+      <button class="choice" id="cPaste">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg></span>
+        <span><b>Pegar una ubicación</b><span>La que te mandaste por WhatsApp o copiaste de Maps</span></span>
+      </button>
+      <button class="choice" id="cType">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+        <span><b>Buscar la dirección</b><span>Escribe calle y pueblo</span></span>
+      </button>
+      <div id="typeBox" class="hidden">
+        <div class="f"><div class="row2"><input id="addrIn" placeholder="Ej. Rúa Real 3, Lugo" autocomplete="off" style="width:100%;height:54px;border-radius:12px;border:0;background:var(--asphalt);padding:0 14px;outline:none;box-shadow:0 0 0 1.5px var(--asphalt-3) inset;font-size:18px"><button class="btn amber" id="btnFind">Buscar</button></div></div>
+      </div>
+    </div>
+
+    <!-- Paso 2: confirmar y guardar -->
+    <div id="step2" class="hidden">
+      <div class="map" id="map"></div>
+      <div class="maphint">Si la chincheta no está justo en la gasolinera, arrástrala.</div>
+      <div class="addr" id="addrOut"></div>
+      <div class="f"><label>Nombre</label><input id="fNombre" placeholder="Ej. Repsol Los Olivos"></div>
+      <div class="f"><label>Descuento</label><input id="fDesc" placeholder="Ej. 10 cts por litro"></div>
+      <div class="stack">
+        <button class="btn amber" id="btnSave">Guardar</button>
+        <button class="btn line" id="btnBack">Cambiar ubicación</button>
+      </div>
+      <div style="text-align:center"><button class="linkbtn hidden" id="btnDelete">Eliminar esta gasolinera</button></div>
+    </div>
   </div>
-  <datalist id="marcas"></datalist>
-  <button class="btn amber sm" id="btnPaste" style="width:100%;margin-bottom:14px">Pegar ubicación copiada</button>
-  <div class="f"><label>Dirección, enlace de Maps o coordenadas</label><input id="fDir" placeholder="Calle, nº y localidad"></div>
-  <div class="two">
-    <button class="btn line sm" id="btnGeocode">Buscar</button>
-    <button class="btn line sm" id="btnHere">Estoy aquí</button>
-  </div>
-  <div class="map" id="map"></div>
-  <div class="maphint" id="mapHint">Busca la dirección o toca el mapa. Arrastra la chincheta hasta el surtidor.</div>
-  <div class="f"><label>Descuento</label><input id="fDesc" placeholder="10 cts/l con tarjeta"></div>
-  <div class="f"><label>Notas</label><textarea id="fNotas" placeholder="Horario, tarjeta, contacto…"></textarea></div>
-  <div class="stack">
-    <button class="btn amber" id="btnSave">Guardar</button>
-    <button class="btn red sm hidden" id="btnDelete">Eliminar</button>
-    <button class="btn line sm" data-close>Cancelar</button>
-  </div>
-</div></div>
+</div>
 
 <!-- Otro sitio -->
-<div class="sheet" id="sheetPlace"><div class="wrap">
-  <div class="grab"></div>
-  <h3>Mirar desde otro sitio</h3>
-  <div class="f"><label>Localidad o dirección</label><input id="placeQ" placeholder="Valdepeñas, Ciudad Real"></div>
-  <div class="stack">
-    <button class="btn amber" id="btnPlaceGo">Buscar</button>
-    <button class="btn line sm" id="btnPlaceGps">Volver a mi posición</button>
+<div class="sheet" id="sheetPlace">
+  <div class="sheet-head"><h3>Buscar en otro sitio</h3><button class="x" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="sheet-body">
+    <p class="note">Mira qué gasolineras hay cerca de un pueblo o ciudad, por ejemplo antes de salir de viaje.</p>
+    <div class="f"><div class="row2"><input id="placeQ" placeholder="Ej. Valdepeñas" autocomplete="off" style="width:100%;height:54px;border-radius:12px;border:0;background:var(--asphalt);padding:0 14px;outline:none;box-shadow:0 0 0 1.5px var(--asphalt-3) inset;font-size:18px"><button class="btn amber" id="btnPlaceGo">Buscar</button></div></div>
   </div>
-</div></div>
+</div>
 
-<!-- Ajustes -->
-<div class="sheet" id="sheetSettings"><div class="wrap">
-  <div class="grab"></div>
-  <h3>Ajustes</h3>
-  <div class="block">
-    <div class="switch"><div><h4>Kilómetros por carretera</h4><p style="margin:0">Km y minutos reales en coche. Apagado, se mide en línea recta.</p></div><input type="checkbox" id="optRoad"></div>
+<!-- Clave de GitHub (solo la primera vez que se guarda en un móvil) -->
+<div class="sheet" id="sheetToken">
+  <div class="sheet-head"><h3>Un paso, solo una vez</h3><button class="x" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="sheet-body">
+    <p class="note">Para que lo que guardes lo vea todo el mundo, este móvil necesita tu clave de GitHub. Se pide una sola vez.</p>
+    <div class="f"><label>Clave de GitHub</label><input id="tokenIn" type="password" placeholder="Pégala aquí" autocomplete="off"></div>
+    <div class="stack"><button class="btn amber" id="btnTokenSave">Guardar</button></div>
   </div>
-  <div class="block">
-    <h4>Guardado en GitHub</h4>
-    <p id="tokenState"></p>
-    <div class="two"><button class="btn line sm" id="btnToken">Token</button><button class="btn line sm" id="btnReload">Recargar lista</button></div>
-  </div>
-  <div class="block">
-    <h4>Importar o exportar</h4>
-    <p>Sube una lista en JSON de golpe o descarga una copia.</p>
-    <div class="two"><button class="btn line sm" id="btnImport">Importar</button><button class="btn line sm" id="btnExport">Exportar</button></div>
-    <input type="file" id="fileImport" accept="application/json,.json" class="hidden">
-  </div>
-  <div class="block">
-    <div class="stack"><button class="btn red sm" id="btnWipe">Borrar todas</button><button class="btn line sm" data-close>Cerrar</button></div>
-  </div>
-</div></div>
-
-<!-- Token de GitHub -->
-<div class="sheet" id="sheetToken"><div class="wrap">
-  <div class="grab"></div>
-  <h3>Conectar GitHub</h3>
-  <p style="color:var(--paint-dim);font-size:15px;margin:-6px 0 16px">Para guardar cambios en la lista. Ver la lista no lo necesita. Se pide una vez en cada móvil.</p>
-  <div class="f"><label>Token de GitHub</label><input id="tokenIn" type="password" placeholder="github_pat_…" autocomplete="off"></div>
-  <div class="stack">
-    <button class="btn amber" id="btnTokenSave">Guardar y continuar</button>
-    <button class="btn red sm" id="btnTokenOff">Quitar token de este móvil</button>
-    <button class="btn line sm" data-close>Cancelar</button>
-  </div>
-</div></div>
+</div>
 
 <div class="toast" id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-/* =========================================================
-   La lista vive en estaciones.json dentro del repositorio.
-   Cualquier navegador la lee de ahí. Para guardar cambios hace
-   falta un token de GitHub (se pide una vez en cada móvil).
-   ========================================================= */
+/* La lista vive en estaciones.json dentro del repositorio: la ve cualquier navegador. */
 const REPO = { owner: 'leomachine', repo: 'reserva', branch: 'main', path: 'estaciones.json' };
 const API = `https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${REPO.path}`;
+const LS = { cache: 'reserva.cache', token: 'reserva.ghToken' };
 
-const LS = { cache:'reserva.cache', token:'reserva.ghToken', road:'reserva.road' };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const uid = () => Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 const store = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch{ return d; } },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} }
 };
 const hasXY = e => Number.isFinite(e?.lat) && Number.isFinite(e?.lng);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function toast(m, ms = 2800){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), ms); }
 
-let estaciones = [];
-let loaded = false, offline = false;
+let estaciones = [], loaded = false;
+let pos = null, heading = null, watchId = null, gpsState = 'wait';
+let road = {}, roadFrom = null, roadBusy = false;
+let openId = null, editId = null, draft = null;
 
-/* ---------- GitHub como base de datos ---------- */
+/* ---------- GitHub ---------- */
 const b64dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
 function b64enc(str){
   const bytes = new TextEncoder().encode(str); let bin = '';
@@ -296,8 +264,7 @@ function b64enc(str){
   return btoa(bin);
 }
 const ghHeaders = () => { const t = store.get(LS.token, ''); return { Accept: 'application/vnd.github+json', ...(t ? { Authorization: `Bearer ${t}` } : {}) }; };
-const withIds = arr => (Array.isArray(arr) ? arr : []).map(e => ({ ...e, id: e.id || uid() }));
-
+const withIds = a => (Array.isArray(a) ? a : []).map(e => ({ ...e, id: e.id || uid() }));
 async function fetchRemote(){
   const r = await fetch(`${API}?ref=${REPO.branch}&t=${Date.now()}`, { headers: ghHeaders(), cache: 'no-store' });
   if (r.status === 404) return { list: [], sha: null };
@@ -306,39 +273,31 @@ async function fetchRemote(){
   return { list: withIds(JSON.parse(b64dec(j.content) || '[]')), sha: j.sha };
 }
 async function loadList(){
-  try{
-    const { list } = await fetchRemote();
-    estaciones = list; offline = false; store.set(LS.cache, list);
-  }catch{
-    try{ estaciones = withIds(await (await fetch(`${REPO.path}?t=${Date.now()}`, { cache: 'no-store' })).json()); offline = false; }
-    catch{ estaciones = withIds(store.get(LS.cache, [])); offline = true; }
+  try{ estaciones = (await fetchRemote()).list; store.set(LS.cache, estaciones); }
+  catch{
+    try{ estaciones = withIds(await (await fetch(`${REPO.path}?t=${Date.now()}`, { cache: 'no-store' })).json()); }
+    catch{ estaciones = withIds(store.get(LS.cache, [])); }
   }
   loaded = true; render(); maybeRoad(true);
 }
-
-/* Aplica un cambio sobre la última versión del repo y la guarda (reintenta si alguien guardó a la vez) */
 let pendingOp = null;
 async function commit(op, message){
-  if (!store.get(LS.token, '')){ pendingOp = { op, message }; openSheet('#sheetToken'); return false; }
-  for (let intento = 0; intento < 3; intento++){
+  if (!store.get(LS.token, '')){ pendingOp = { op, message }; showSheet('#sheetToken'); return false; }
+  for (let i = 0; i < 3; i++){
     try{
       const { list, sha } = await fetchRemote();
       const next = op(list);
       const r = await fetch(API, { method: 'PUT', headers: { ...ghHeaders(), 'Content-Type': 'application/json' },
         body: JSON.stringify({ message, branch: REPO.branch, content: b64enc(JSON.stringify(next, null, 2) + '\n'), ...(sha ? { sha } : {}) }) });
       if (r.status === 409 || r.status === 422) continue;
-      if (r.status === 401 || r.status === 403){ store.set(LS.token, ''); toast('El token no vale o no tiene permiso de escritura'); pendingOp = { op, message }; openSheet('#sheetToken'); return false; }
+      if (r.status === 401 || r.status === 403){ store.set(LS.token, ''); pendingOp = { op, message }; toast('Esa clave no vale. Prueba otra'); showSheet('#sheetToken'); return false; }
       if (!r.ok) throw new Error(r.status);
-      estaciones = next; store.set(LS.cache, next); offline = false; render(); maybeRoad(true);
+      estaciones = next; store.set(LS.cache, next); render(); maybeRoad(true);
       return true;
-    }catch(e){ if (intento === 2){ toast('No se pudo guardar. Revisa la conexión'); return false; } }
+    }catch{ if (i === 2){ toast('No se pudo guardar. ¿Tienes cobertura?'); return false; } await sleep(600); }
   }
   toast('No se pudo guardar'); return false;
 }
-
-let pos = null, heading = null, watchId = null, gpsState = 'wait';
-let road = {}, roadFrom = null, roadBusy = false;
-let marca = '', openId = null, editId = null, draft = null;
 
 /* ---------- Geometría ---------- */
 const toR = x => x * Math.PI / 180;
@@ -356,100 +315,55 @@ function dir(e){
   if (!pos || !hasXY(e)) return null;
   const b = bearing(pos, e);
   if (heading != null){
-    const rel = ((b - heading + 540) % 360) - 180;
-    const a = Math.abs(rel);
+    const rel = ((b - heading + 540) % 360) - 180, a = Math.abs(rel);
     return { rot: rel, back: a > 120, txt: a <= 30 ? 'de frente' : a > 120 ? 'queda atrás' : rel > 0 ? 'a la derecha' : 'a la izquierda' };
   }
-  return { rot: b, back: false, txt: 'al ' + ['N','NE','E','SE','S','SO','O','NO'][Math.round(b / 45) % 8] };
+  return { rot: b, back: false, txt: 'hacia el ' + ['norte','noreste','este','sureste','sur','suroeste','oeste','noroeste'][Math.round(b / 45) % 8] };
 }
-const kmParts = km => km < 1 ? [String(Math.round(km * 1000 / 10) * 10), 'm'] : [km < 10 ? km.toFixed(1).replace('.', ',') : String(Math.round(km)), 'km'];
-const fmtMin = m => m < 60 ? `${Math.round(m)} min` : `${Math.floor(m/60)} h ${String(Math.round(m%60)).padStart(2,'0')} min`;
+const kmParts = km => km < 1 ? [String(Math.round(km * 100) * 10), 'm'] : [km < 10 ? km.toFixed(1).replace('.', ',') : String(Math.round(km)), 'km'];
+const fmtMin = m => m < 60 ? `${Math.max(1, Math.round(m))} min` : `${Math.floor(m/60)} h ${String(Math.round(m%60)).padStart(2,'0')} min`;
 const gmaps = e => `https://www.google.com/maps/dir/?api=1&destination=${e.lat},${e.lng}&travelmode=driving`;
 const waze = e => `https://waze.com/ul?ll=${e.lat},${e.lng}&navigate=yes`;
 
-function toast(m, ms = 2600){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), ms); }
-
+/* ---------- Leer ubicaciones de cualquier formato ---------- */
 function parseCoords(text){
   if (!text) return null;
   let t = text; try{ t = decodeURIComponent(text); }catch{}
+  const dms = t.match(/(\d{1,2})°\s*(\d{1,2})'\s*([\d.]+)"?\s*([NS])\s*,?\s*(\d{1,3})°\s*(\d{1,2})'\s*([\d.]+)"?\s*([EOW])/i);
   const pats = [/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/, /@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/,
     /[?&](?:q|ll|sll|query|destination|daddr|coordinate|center)=(?:loc:)?(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/,
-    /geo:(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/,
-    /(-?\d{1,2}\.\d{4,})\s*,\s*(-?\d{1,3}\.\d{4,})/,
-    /(\d{1,2})°\s*(\d{1,2})'\s*([\d.]+)"?\s*([NS])\s*,?\s*(\d{1,3})°\s*(\d{1,2})'\s*([\d.]+)"?\s*([EOW])/i];
-  for (const p of pats.slice(-1)){ const m = t.match(p); if (m){
-    const la = (+m[1] + m[2]/60 + m[3]/3600) * (/s/i.test(m[4]) ? -1 : 1), lo = (+m[5] + m[6]/60 + m[7]/3600) * (/[ow]/i.test(m[8]) ? -1 : 1);
-    if (!pats.slice(0, -1).some(q => q.test(t))) return { lat: la, lng: lo }; } }
-  pats.pop();
+    /geo:(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/, /(-?\d{1,2}\.\d{4,})\s*,\s*(-?\d{1,3}\.\d{4,})/];
   for (const p of pats){ const m = t.match(p); if (m) return { lat: +m[1], lng: +m[2] }; }
+  if (dms) return { lat: (+dms[1] + dms[2]/60 + dms[3]/3600) * (/s/i.test(dms[4]) ? -1 : 1), lng: (+dms[5] + dms[6]/60 + dms[7]/3600) * (/[ow]/i.test(dms[8]) ? -1 : 1) };
   return null;
 }
-/* ---------- Ubicación compartida o copiada ---------- */
-async function nearestFuel(c){
-  const q = `[out:json][timeout:10];nwr(around:200,${c.lat},${c.lng})[amenity=fuel];out center tags;`;
-  const hosts = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
-    'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
-  for (const u of hosts) try{
-    const r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(q) });
-    if (!r.ok) continue;
-    const j = await r.json();
-    const els = (j.elements || []).map(e => ({ lat: e.lat ?? e.center?.lat, lng: e.lon ?? e.center?.lon, t: e.tags || {} }))
-      .filter(e => Number.isFinite(e.lat)).sort((a, b) => dist(c, a) - dist(c, b));
-    return els[0] || null;
-  }catch{}
-  return null;
+let lastGeo = 0;
+async function nominatim(path){
+  const w = Math.max(0, 1100 - (Date.now() - lastGeo)); if (w) await sleep(w); lastGeo = Date.now();
+  const r = await fetch(`https://nominatim.openstreetmap.org/${path}&format=jsonv2&accept-language=es`);
+  if (!r.ok) throw new Error('geo'); return r.json();
 }
+async function geocode(q){ const j = await nominatim(`search?limit=1&q=${encodeURIComponent(q)}`); return j[0] ? { lat: +j[0].lat, lng: +j[0].lon } : null; }
 async function reverseAddr(c){
   try{
-    const w = Math.max(0, 1100 - (Date.now() - lastGeo)); if (w) await new Promise(r => setTimeout(r, w)); lastGeo = Date.now();
-    const j = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=es&lat=${c.lat}&lon=${c.lng}`)).json();
-    const a = j.address || {};
-    const via = [a.road, a.house_number].filter(Boolean).join(' ');
-    const loc = a.village || a.town || a.city || a.municipality || '';
-    return [via, loc, a.province || a.state].filter(Boolean).join(', ');
+    const a = (await nominatim(`reverse?zoom=18&lat=${c.lat}&lon=${c.lng}`)).address || {};
+    return [[a.road, a.house_number].filter(Boolean).join(' '), a.village || a.town || a.city || a.municipality, a.province || a.state].filter(Boolean).join(', ');
   }catch{ return ''; }
 }
-async function importShared(raw){
-  const text = String(raw || '').trim();
-  if (!text){ toast('No hay nada copiado'); return; }
-  if (!$('#sheetEdit').classList.contains('on')) openEdit();
-  const b = $('#btnPaste'); b.disabled = true; b.textContent = 'Leyendo ubicación…';
-  try{
-    let c = parseCoords(text);
-    const lines = text.split(/\n+/).map(s => s.trim()).filter(s => s && !/^https?:\/\//i.test(s) && !parseCoords(s));
-    if (!c && lines.length){
-      const addr = lines.length > 1 ? lines.slice(1).join(', ') : lines[0];
-      try{ c = await geocode(addr); }catch{}
-      if (!c && lines.length > 1){ try{ c = await geocode(lines.join(', ')); }catch{} }
-    }
-    if (!c){ toast(/goo\.gl|maps\.app/.test(text) ? 'Ese enlace corto no lleva el punto. Comparte desde Maps el texto completo, o fija la chincheta' : 'No encuentro una ubicación en lo copiado', 4500); return; }
-    const f = await nearestFuel(c);
-    if (f){
-      setDraft({ lat: f.lat, lng: f.lng });
-      if (!$('#fNombre').value) $('#fNombre').value = f.t.name || [f.t.brand, f.t['addr:city']].filter(Boolean).join(' ') || '';
-      if (!$('#fMarca').value) $('#fMarca').value = f.t.brand || f.t.operator || '';
-    } else setDraft(c);
-    if (!$('#fNombre').value && lines[0]) $('#fNombre').value = lines[0];
-    if (!$('#fDir').value || $('#fDir').value === text) $('#fDir').value = await reverseAddr(f || c) || lines.slice(1).join(', ');
-    toast(f ? 'Gasolinera encontrada. Revisa y guarda' : 'Ubicación puesta. Revisa la chincheta y guarda', 3200);
-  } finally { b.disabled = false; b.textContent = 'Pegar ubicación copiada'; }
-}
-async function pasteFromClipboard(){
-  try{ importShared(await navigator.clipboard.readText()); }
-  catch{
-    const t = prompt('Pega aquí la ubicación o el enlace:');
-    if (t) importShared(t);
+async function nearestFuel(c){
+  const q = `[out:json][timeout:8];nwr(around:200,${c.lat},${c.lng})[amenity=fuel];out center tags;`;
+  for (const u of ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.private.coffee/api/interpreter']){
+    try{
+      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 9000);
+      const r = await fetch(u, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(q) });
+      clearTimeout(to);
+      if (!r.ok) continue;
+      const els = ((await r.json()).elements || []).map(e => ({ lat: e.lat ?? e.center?.lat, lng: e.lon ?? e.center?.lon, t: e.tags || {} }))
+        .filter(e => Number.isFinite(e.lat)).sort((a, b) => dist(c, a) - dist(c, b));
+      return els[0] || null;
+    }catch{}
   }
-}
-
-let lastGeo = 0;
-async function geocode(q){
-  const w = Math.max(0, 1100 - (Date.now() - lastGeo)); if (w) await new Promise(r => setTimeout(r, w));
-  lastGeo = Date.now();
-  const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=es&q=${encodeURIComponent(q)}`);
-  if (!r.ok) throw new Error('geo');
-  const j = await r.json();
-  return j[0] ? { lat: +j[0].lat, lng: +j[0].lon, label: j[0].display_name } : null;
+  return null;
 }
 
 /* ---------- GPS ---------- */
@@ -463,16 +377,19 @@ function startGps(){
     if (c.heading != null && !isNaN(c.heading) && (c.speed ?? 0) > 1.5) heading = c.heading;
     else if ((c.speed ?? 0) < 0.5) heading = null;
     gpsState = 'live'; render(); maybeRoad();
-  }, err => {
-    if (pos && !pos.manual) return;
-    gpsState = err.code === 1 ? 'denied' : 'none'; render();
-  }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
+  }, err => { if (pos && !pos.manual) return; gpsState = err.code === 1 ? 'denied' : 'none'; render(); },
+  { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
 }
 function stopGps(){ if (watchId != null){ navigator.geolocation.clearWatch(watchId); watchId = null; } }
+function hereOnce(){
+  return new Promise((ok, ko) => {
+    navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => ok({ lat: p.coords.latitude, lng: p.coords.longitude }), ko, { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }) : ko();
+  });
+}
 
-/* ---------- Carretera (OSRM) ---------- */
+/* ---------- Km por carretera ---------- */
 async function maybeRoad(force){
-  if (!store.get(LS.road, true) || !pos || roadBusy) return;
+  if (!pos || roadBusy) return;
   if (!force && roadFrom && dist(roadFrom, pos) < 0.4 && Date.now() - roadFrom.t < 120000) return;
   const cand = estaciones.filter(hasXY).map(e => ({ e, km: dist(pos, e) })).sort((a, b) => a.km - b.km).slice(0, 8);
   if (!cand.length) return;
@@ -490,64 +407,46 @@ async function maybeRoad(force){
   roadBusy = false;
 }
 
-/* ---------- Pintar ---------- */
+/* ---------- Pantalla principal ---------- */
 const svgPump = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M3 21h14M8 8h4v4H8zM15 11h1.5a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 0 3 0V9l-2.5-2.5"/></svg>';
 const svgArrow = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 19 20 12 16 5 20z"/></svg>';
 const svgClock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 const svgNav = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 11 22 2l-9 19-2-8z"/></svg>';
+const blankSign = (title, text) => `<div class="sign"><div class="sign-in"><span class="picto">${svgPump}</span><div class="sign-name">${title}</div>${text ? `<p>${text}</p>` : ''}</div></div>`;
 
 function ranked(){
-  const q = $('#q').value.trim().toLowerCase();
+  const q = ($('#q').value || '').trim().toLowerCase();
   return estaciones
-    .filter(e => !marca || (e.marca || '').toLowerCase() === marca)
-    .filter(e => !q || [e.nombre, e.marca, e.direccion, e.notas, e.descuento].join(' ').toLowerCase().includes(q))
-    .map(e => { const r = road[e.id]; const line = pos && hasXY(e) ? dist(pos, e) : null;
-      return { e, km: r ? r.km : line, min: r ? r.min : null, d: dir(e) }; })
+    .filter(e => !q || [e.nombre, e.marca, e.direccion, e.descuento].join(' ').toLowerCase().includes(q))
+    .map(e => { const r = road[e.id], line = pos && hasXY(e) ? dist(pos, e) : null; return { e, km: r ? r.km : line, min: r ? r.min : null, d: dir(e) }; })
     .sort((a, b) => (a.km ?? 1e9) - (b.km ?? 1e9) || String(a.e.nombre).localeCompare(b.e.nombre));
 }
-
 function renderWhere(){
   const w = $('#where');
-  if (pos?.manual) w.innerHTML = `<span>Mirando desde <b>${esc(pos.label)}</b></span><button id="wBack">Mi posición</button>`;
-  else if (gpsState === 'live') w.innerHTML = `<span>Tu posición <b>±${Math.round(pos.acc)} m</b>${heading != null ? ' · en marcha' : ''}</span><button id="wPlace">Otro sitio</button>`;
-  else if (gpsState === 'denied') w.innerHTML = `<span>Sin permiso de ubicación</span><button id="wPlace">Otro sitio</button>`;
-  else if (gpsState === 'none') w.innerHTML = `<span>Sin señal de ubicación</span><button id="wRetry">Reintentar</button>`;
-  else w.innerHTML = `<span>Localizándote…</span><button id="wPlace">Otro sitio</button>`;
+  if (pos?.manual) w.innerHTML = `<span>Cerca de <b>${esc(pos.label)}</b></span><button data-act="gps">Volver a mi ubicación</button>`;
+  else if (gpsState === 'live') w.innerHTML = `<span>Desde donde estás</span><button data-act="place">Buscar en otro sitio</button>`;
+  else if (gpsState === 'denied') w.innerHTML = `<span>Sin acceso a tu ubicación</span><button data-act="place">Buscar en otro sitio</button>`;
+  else if (gpsState === 'none') w.innerHTML = `<span>No te encuentro</span><button data-act="retry">Reintentar</button>`;
+  else w.innerHTML = `<span>Buscando dónde estás…</span><button data-act="place">Buscar en otro sitio</button>`;
 }
-
 function render(){
-  renderWhere(); renderBrands();
-  const items = ranked();
-  $('#count').textContent = (offline ? 'sin conexión · ' : '') + (estaciones.length ? `${items.length}/${estaciones.length}` : '');
-  const best = items.find(i => i.km != null);
-  const hero = $('#hero');
-
-  if (!loaded){
-    hero.innerHTML = `<div class="sign blank"><div class="sign-in"><div class="sign-row"><span class="picto">${svgPump}</span></div><div class="sign-name" style="margin-top:14px">Cargando la lista…</div></div></div>`;
-  } else if (!estaciones.length){
-    hero.innerHTML = `<div class="sign blank"><div class="sign-in"><div class="sign-row"><span class="picto">${svgPump}</span></div>
-      <div class="sign-name" style="margin-top:14px">Sin gasolineras todavía</div><p>Añade la primera con el botón ámbar.</p></div></div>`;
-  } else if (!pos){
-    const t = gpsState === 'denied' ? 'Activa la ubicación' : gpsState === 'none' ? 'Sin ubicación' : 'Localizándote';
-    const p = gpsState === 'denied' ? 'Permite la ubicación para este sitio en los ajustes del navegador, o mira desde otro sitio.' : 'En cuanto haya señal verás la más cercana.';
-    hero.innerHTML = `<div class="sign blank"><div class="sign-in"><div class="sign-row"><span class="picto">${svgPump}</span></div>
-      <div class="sign-name" style="margin-top:14px">${t}</div><p>${p}</p></div></div>`;
-  } else if (!best){
-    hero.innerHTML = `<div class="sign blank"><div class="sign-in"><div class="sign-name">Ninguna coincide</div><p>Quita el filtro o la búsqueda.</p></div></div>`;
-  } else {
+  renderWhere();
+  const items = ranked(), best = items.find(i => i.km != null), hero = $('#hero');
+  if (!loaded) hero.innerHTML = blankSign('Cargando…');
+  else if (!estaciones.length) hero.innerHTML = blankSign('Aún no hay gasolineras', 'Pulsa "Añadir gasolinera" abajo para meter la primera.');
+  else if (!pos) hero.innerHTML = blankSign(gpsState === 'denied' ? 'Activa la ubicación' : 'Buscando dónde estás',
+    gpsState === 'denied' ? 'Permite la ubicación para esta página en el navegador, o pulsa "Buscar en otro sitio".' : 'En unos segundos verás la más cercana.');
+  else if (!best) hero.innerHTML = blankSign('Ninguna con ese nombre', 'Borra la búsqueda.');
+  else {
     const e = best.e, [n, u] = kmParts(best.km), d = best.d;
     hero.innerHTML = `
       <div class="sign"><div class="sign-in">
-        <div class="sign-row">
-          <span class="picto">${svgPump}</span>
-          <span class="brand">${esc(e.marca || 'Gasolinera')}</span>
-          <span class="sign-km"><span class="n">${n}</span><span class="u">${u}</span></span>
-        </div>
-        <div class="sign-name">${esc(e.nombre || e.direccion || 'Sin nombre')}</div>
+        <div class="sign-row"><span class="picto">${svgPump}</span><span class="brand">La más cercana</span>
+          <span class="sign-km"><span class="n">${n}</span><span class="u">${u}</span></span></div>
+        <div class="sign-name">${esc(e.nombre || e.direccion || 'Gasolinera')}</div>
         <div class="sign-meta">
-          ${best.min != null ? `<span>${svgClock}${fmtMin(best.min)}</span>` : `<span>en línea recta</span>`}
+          ${best.min != null ? `<span>${svgClock}${fmtMin(best.min)} en coche</span>` : ''}
           ${d ? `<span><span style="display:inline-block;width:15px;height:15px;transform:rotate(${d.rot}deg)">${svgArrow}</span>${d.txt}</span>` : ''}
-          ${e.direccion && e.nombre ? `<span>${esc(e.direccion)}</span>` : ''}
         </div>
         ${e.descuento ? `<div class="deal">${esc(e.descuento)}</div>` : ''}
       </div></div>
@@ -556,202 +455,190 @@ function render(){
         <a class="btn dark" href="${waze(e)}" target="_blank" rel="noopener">Waze</a>
       </div>`;
   }
-
+  $('#listWrap').classList.toggle('hidden', estaciones.length < 2);
   const list = $('#list');
-  if (!estaciones.length){ list.innerHTML = ''; return; }
-  if (!items.length){ list.innerHTML = `<div class="empty">Nada con ese filtro.</div>`; return; }
+  if (!items.length){ list.innerHTML = `<div class="empty">Ninguna con ese nombre.</div>`; return; }
   list.innerHTML = items.map(it => {
     const e = it.e, d = it.d;
-    const km = it.km == null ? `<span class="n">–</span><span class="s">${hasXY(e) ? '' : 'sin ubicar'}</span>`
-      : (([n, u]) => `<span class="n">${n}</span><span class="u">${u}</span><span class="s">${it.min != null ? fmtMin(it.min) : 'recta'}</span>`)(kmParts(it.km));
-    const sub = [e.marca && esc(e.marca), e.descuento && `<span class="a">${esc(e.descuento)}</span>`].filter(Boolean).join(' · ') || esc(e.direccion || '');
+    const km = it.km == null ? `<span class="n">–</span>` : (([n, u]) => `<span class="n">${n}</span><span class="u">${u}</span>${it.min != null ? `<span class="s">${fmtMin(it.min)}</span>` : ''}`)(kmParts(it.km));
     return `<div class="item ${openId === e.id ? 'open' : ''}">
       <button class="item-main" data-toggle="${e.id}">
         <span class="km">${km}</span>
-        <span style="min-width:0"><div class="it-name">${esc(e.nombre || e.direccion || 'Sin nombre')}</div><div class="it-sub">${sub}</div></span>
-        <span>${d ? `<span class="arrow ${d.back ? 'back' : ''}" style="display:block;transform:rotate(${d.rot}deg)" title="${d.txt}">${svgArrow}</span>` : ''}</span>
+        <span style="min-width:0"><div class="it-name">${esc(e.nombre || e.direccion || 'Gasolinera')}</div>${e.descuento ? `<div class="it-sub">${esc(e.descuento)}</div>` : ''}</span>
+        <span>${d ? `<span class="arrow ${d.back ? 'back' : ''}" style="transform:rotate(${d.rot}deg)">${svgArrow}</span>` : ''}</span>
       </button>
       <div class="more">
         ${e.direccion ? `<div class="txt">${esc(e.direccion)}</div>` : ''}
-        ${e.notas ? `<div class="txt">${esc(e.notas)}</div>` : ''}
         <div class="acts">
-          ${hasXY(e) ? `<a class="btn amber sm" href="${gmaps(e)}" target="_blank" rel="noopener">Ir</a><a class="btn dark sm" href="${waze(e)}" target="_blank" rel="noopener">Waze</a>` : '<span></span><span></span>'}
-          ${e.tel ? `<a class="btn line sm" href="tel:${esc(e.tel.replace(/\s/g, ''))}">Llamar</a>` : `<button class="btn line sm" data-edit="${e.id}">Editar</button>`}
+          <a class="btn amber" href="${gmaps(e)}" target="_blank" rel="noopener">Llévame</a>
+          <a class="btn dark" href="${waze(e)}" target="_blank" rel="noopener">Waze</a>
         </div>
-        ${e.tel ? `<button class="btn line sm" style="width:100%;margin-top:8px" data-edit="${e.id}">Editar</button>` : ''}
+        <button class="linkbtn" data-edit="${e.id}">Cambiar datos</button>
       </div>
     </div>`;
   }).join('');
 }
 
-function renderBrands(){
-  const ms = [...new Set(estaciones.map(e => (e.marca || '').trim()).filter(Boolean))].sort();
-  $('#marcas').innerHTML = ms.map(m => `<option value="${esc(m)}">`).join('');
-  const b = $('#brands');
-  if (ms.length < 2){ b.classList.add('hidden'); marca = ''; return; }
-  b.classList.remove('hidden');
-  b.innerHTML = `<button class="bt ${!marca ? 'on' : ''}" data-m="">Todas</button>` + ms.map(m => `<button class="bt ${marca === m.toLowerCase() ? 'on' : ''}" data-m="${esc(m.toLowerCase())}">${esc(m)}</button>`).join('');
+/* ---------- Pantallas que se abren (la X y el botón Atrás las cierran) ---------- */
+let sheetOpen = null;
+function showSheet(sel){
+  document.querySelectorAll('.sheet').forEach(s => s.classList.remove('on'));
+  $('#scrim').classList.add('on'); $(sel).classList.add('on');
+  if (!sheetOpen) history.pushState({ sheet: 1 }, '');
+  sheetOpen = sel;
 }
-
-/* ---------- Hojas ---------- */
-function openSheet(s){ $('#scrim').classList.add('on'); $(s).classList.add('on'); }
-function closeSheets(){ $('#scrim').classList.remove('on'); document.querySelectorAll('.sheet').forEach(x => x.classList.remove('on')); }
-$('#scrim').onclick = closeSheets;
+function hideSheets(fromBack){
+  if (!sheetOpen) return;
+  $('#scrim').classList.remove('on'); document.querySelectorAll('.sheet').forEach(s => s.classList.remove('on'));
+  sheetOpen = null;
+  if (!fromBack && history.state?.sheet) history.back();
+}
+window.addEventListener('popstate', () => hideSheets(true));
+$('#scrim').onclick = () => hideSheets();
 document.addEventListener('click', ev => {
-  if (ev.target.closest('[data-close]')) closeSheets();
-  if (ev.target.closest('#wPlace')){ openSheet('#sheetPlace'); setTimeout(() => $('#placeQ').focus(), 320); }
-  if (ev.target.closest('#wBack')) backToGps();
-  if (ev.target.closest('#wRetry')) startGps();
+  if (ev.target.closest('[data-close]')) hideSheets();
+  const a = ev.target.closest('[data-act]')?.dataset.act;
+  if (a === 'place'){ showSheet('#sheetPlace'); setTimeout(() => $('#placeQ').focus(), 320); }
+  if (a === 'gps'){ pos = null; road = {}; roadFrom = null; startGps(); }
+  if (a === 'retry') startGps();
 });
 
-/* Mapa para fijar la ubicación exacta */
+/* ---------- Añadir / editar ---------- */
 let map = null, pin = null;
+function step(n){ $('#step1').classList.toggle('hidden', n !== 1); $('#step2').classList.toggle('hidden', n !== 2); if (n === 2) setTimeout(() => { map?.invalidateSize(); if (draft) map?.setView([draft.lat, draft.lng], 17); }, 60); }
 function ensureMap(){
   if (map || !window.L) return;
-  map = L.map('map', { zoomControl: false, attributionControl: true }).setView([40.2, -3.7], 5);
+  map = L.map('map', { zoomControl: false }).setView([40.2, -3.7], 5);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
-  map.on('click', ev => setDraft({ lat: ev.latlng.lat, lng: ev.latlng.lng }, true));
+  map.on('click', ev => placePin({ lat: ev.latlng.lat, lng: ev.latlng.lng }, true));
 }
-function setDraft(c, fromMap){
+function placePin(c, keepView){
   draft = c;
-  const h = $('#mapHint');
-  if (!c){ h.classList.remove('ok'); h.textContent = 'Busca la dirección o toca el mapa. Arrastra la chincheta hasta el surtidor.'; if (pin){ pin.remove(); pin = null; } return; }
-  h.classList.add('ok'); h.textContent = `Fijada en ${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}. Arrastra para afinar.`;
   if (!map) return;
-  if (!pin){
-    pin = L.marker([c.lat, c.lng], { draggable: true }).addTo(map);
-    pin.on('dragend', () => { const ll = pin.getLatLng(); setDraft({ lat: ll.lat, lng: ll.lng }, true); });
-  } else pin.setLatLng([c.lat, c.lng]);
-  if (!fromMap) map.setView([c.lat, c.lng], 17);
+  if (!pin){ pin = L.marker([c.lat, c.lng], { draggable: true }).addTo(map); pin.on('dragend', () => { const ll = pin.getLatLng(); draft = { lat: ll.lat, lng: ll.lng }; }); }
+  else pin.setLatLng([c.lat, c.lng]);
+  if (!keepView) map.setView([c.lat, c.lng], 17);
+}
+function openAdd(){
+  editId = null; draft = null; $('#addTitle').textContent = 'Añadir gasolinera';
+  $('#fNombre').value = ''; $('#fDesc').value = ''; $('#addrOut').textContent = ''; $('#addrIn').value = '';
+  $('#typeBox').classList.add('hidden'); $('#btnDelete').classList.add('hidden');
+  step(1); showSheet('#sheetAdd'); ensureMap();
 }
 function openEdit(id){
-  editId = id || null;
-  const e = estaciones.find(x => x.id === id) || {};
-  $('#editTitle').textContent = id ? 'Editar' : 'Nueva gasolinera';
-  $('#fNombre').value = e.nombre || ''; $('#fMarca').value = e.marca || ''; $('#fTel').value = e.tel || '';
-  $('#fDir').value = e.direccion || ''; $('#fDesc').value = e.descuento || ''; $('#fNotas').value = e.notas || '';
-  $('#btnDelete').classList.toggle('hidden', !id);
-  openSheet('#sheetEdit');
-  ensureMap();
-  setTimeout(() => {
-    if (!map) return;
-    map.invalidateSize();
-    if (hasXY(e)) setDraft({ lat: e.lat, lng: e.lng });
-    else { setDraft(null); map.setView(pos ? [pos.lat, pos.lng] : [40.2, -3.7], pos ? 13 : 5); }
-  }, 320);
+  const e = estaciones.find(x => x.id === id); if (!e) return;
+  editId = id; $('#addTitle').textContent = 'Cambiar datos';
+  $('#fNombre').value = e.nombre || ''; $('#fDesc').value = e.descuento || ''; $('#addrOut').textContent = e.direccion || '';
+  $('#btnDelete').classList.remove('hidden');
+  showSheet('#sheetAdd'); ensureMap(); placePin({ lat: e.lat, lng: e.lng }); step(2);
 }
-$('#btnAdd').onclick = () => openEdit();
-$('#btnPaste').onclick = pasteFromClipboard;
-$('#fDir').addEventListener('input', () => { const c = parseCoords($('#fDir').value); if (c) setDraft(c); });
-$('#btnGeocode').onclick = async () => {
-  const v = $('#fDir').value.trim();
-  if (!v) return toast('Escribe la dirección');
-  const c = parseCoords(v); if (c) return setDraft(c);
-  if (/goo\.gl|maps\.app/.test(v)) return toast('Los enlaces cortos no llevan coordenadas. Ábrelo y copia el enlace largo, o fija la chincheta en el mapa', 4000);
-  const b = $('#btnGeocode'); b.disabled = true; b.textContent = 'Buscando…';
-  try{ const g = await geocode(v); g ? (setDraft(g), toast('Comprueba la chincheta y arrástrala si hace falta')) : toast('No la encuentro. Prueba con calle y localidad, o toca el mapa'); }
-  catch{ toast('Sin conexión'); }
-  b.disabled = false; b.textContent = 'Buscar';
+/* Con un punto en la mano: busca la gasolinera que hay ahí y rellena lo que pueda */
+async function gotPoint(c, hint){
+  placePin(c); step(2);
+  $('#addrOut').textContent = 'Buscando la gasolinera…';
+  const f = await nearestFuel(c);
+  if (f){
+    placePin({ lat: f.lat, lng: f.lng });
+    if (!$('#fNombre').value) $('#fNombre').value = f.t.name || f.t.brand || '';
+    draft.marca = f.t.brand || f.t.operator || '';
+  }
+  if (!$('#fNombre').value && hint) $('#fNombre').value = hint;
+  $('#addrOut').textContent = await reverseAddr(draft) || '';
+  if (!$('#fNombre').value) $('#fNombre').focus(); else $('#fDesc').focus();
+}
+function busy(btn, on){ btn.disabled = on; }
+$('#btnAdd').onclick = openAdd;
+$('#cHere').onclick = async () => {
+  busy($('#cHere'), true);
+  try{ const c = await hereOnce(); await gotPoint(c); }
+  catch{ toast('No puedo ver tu ubicación. Prueba con otra opción', 3500); }
+  busy($('#cHere'), false);
 };
-$('#btnHere').onclick = () => {
-  if (pos && !pos.manual) return setDraft({ lat: pos.lat, lng: pos.lng });
-  navigator.geolocation?.getCurrentPosition(p => setDraft({ lat: p.coords.latitude, lng: p.coords.longitude }),
-    () => toast('No tengo tu ubicación'), { enableHighAccuracy: true, timeout: 15000 });
+async function useText(text){
+  text = String(text || '').trim();
+  if (!text) return toast('No hay nada copiado. Copia primero la ubicación', 3500);
+  const lines = text.split(/\n+/).map(s => s.trim()).filter(s => s && !/https?:\/\//i.test(s) && !parseCoords(s));
+  let c = parseCoords(text);
+  if (!c && lines.length){
+    try{ c = await geocode(lines.length > 1 ? lines.slice(1).join(', ') : lines[0]); }catch{}
+    if (!c && lines.length > 1){ try{ c = await geocode(lines.join(', ')); }catch{} }
+  }
+  if (!c) return toast('No encuentro la ubicación en lo que has copiado. Prueba a buscar la dirección', 4000);
+  await gotPoint(c, lines.length > 1 ? lines[0] : '');
+}
+$('#cPaste').onclick = async () => {
+  busy($('#cPaste'), true);
+  let t = null;
+  try{ t = await navigator.clipboard.readText(); }catch{ t = prompt('Pega aquí la ubicación:'); }
+  if (t != null) await useText(t);
+  busy($('#cPaste'), false);
 };
+$('#cType').onclick = () => { $('#typeBox').classList.remove('hidden'); $('#addrIn').focus(); };
+$('#btnFind').onclick = async () => {
+  const v = $('#addrIn').value.trim(); if (!v) return;
+  busy($('#btnFind'), true);
+  let c = parseCoords(v); if (!c){ try{ c = await geocode(v); }catch{} }
+  busy($('#btnFind'), false);
+  c ? gotPoint(c) : toast('No encuentro esa dirección. Pon calle y pueblo', 3500);
+};
+$('#addrIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnFind').click(); });
+$('#btnBack').onclick = () => step(1);
 $('#btnSave').onclick = async () => {
-  const d = { nombre: $('#fNombre').value.trim(), marca: $('#fMarca').value.trim(), tel: $('#fTel').value.trim(),
-    direccion: $('#fDir').value.trim(), descuento: $('#fDesc').value.trim(), notas: $('#fNotas').value.trim() };
-  if (!d.nombre && !d.direccion) return toast('Pon al menos nombre o dirección');
-  if (!draft && !map && d.direccion){ draft = parseCoords(d.direccion); if (!draft){ try{ draft = await geocode(d.direccion); }catch{} } }
-  if (!draft) return toast('Fija la ubicación en el mapa antes de guardar');
-  d.lat = +draft.lat.toFixed(6); d.lng = +draft.lng.toFixed(6);
-  const id = editId || uid();
-  const b = $('#btnSave'); b.disabled = true; b.textContent = 'Guardando…';
-  const ok = await commit(list => {
-    const i = list.findIndex(x => x.id === id);
-    if (i >= 0) list[i] = { ...list[i], ...d }; else list.push({ id, ...d });
-    return list;
-  }, `${editId ? 'Editar' : 'Añadir'}: ${d.nombre || d.direccion}`);
+  if (!draft) return step(1);
+  const nombre = $('#fNombre').value.trim();
+  if (!nombre) return toast('Ponle un nombre');
+  const d = { nombre, descuento: $('#fDesc').value.trim(), direccion: $('#addrOut').textContent.replace('Buscando la gasolinera…', '').trim(),
+    lat: +draft.lat.toFixed(6), lng: +draft.lng.toFixed(6) };
+  if (draft.marca) d.marca = draft.marca;
+  const id = editId || uid(), b = $('#btnSave');
+  b.disabled = true; b.textContent = 'Guardando…';
+  const ok = await commit(list => { const i = list.findIndex(x => x.id === id); if (i >= 0) list[i] = { ...list[i], ...d }; else list.push({ id, ...d }); return list; },
+    `${editId ? 'Cambiar' : 'Añadir'}: ${nombre}`);
   b.disabled = false; b.textContent = 'Guardar';
-  if (ok){ closeSheets(); toast('Guardada'); }
+  if (ok){ hideSheets(); toast('Guardada'); }
 };
 $('#btnDelete').onclick = async () => {
   const e = estaciones.find(x => x.id === editId);
   if (!confirm(`¿Eliminar ${e?.nombre || 'esta gasolinera'}?`)) return;
   const id = editId;
-  if (await commit(list => list.filter(x => x.id !== id), `Eliminar: ${e?.nombre || id}`)){ closeSheets(); toast('Eliminada'); }
+  if (await commit(list => list.filter(x => x.id !== id), `Eliminar: ${e?.nombre || id}`)){ hideSheets(); toast('Eliminada'); }
+};
+$('#btnTokenSave').onclick = async () => {
+  const t = $('#tokenIn').value.trim(); if (!t) return toast('Pega la clave');
+  store.set(LS.token, t); $('#tokenIn').value = '';
+  const p = pendingOp; pendingOp = null; hideSheets();
+  if (p && await commit(p.op, p.message)) toast('Guardada');
 };
 
+/* ---------- Lista ---------- */
 $('#list').addEventListener('click', ev => {
   const ed = ev.target.closest('[data-edit]'); if (ed) return openEdit(ed.dataset.edit);
   const tg = ev.target.closest('[data-toggle]'); if (tg){ openId = openId === tg.dataset.toggle ? null : tg.dataset.toggle; render(); }
 });
-$('#brands').addEventListener('click', ev => { const b = ev.target.closest('[data-m]'); if (b){ marca = b.dataset.m; render(); } });
 $('#q').addEventListener('input', render);
 
-/* Otro sitio */
+/* ---------- Otro sitio ---------- */
 $('#btnPlaceGo').onclick = async () => {
   const v = $('#placeQ').value.trim(); if (!v) return;
-  const b = $('#btnPlaceGo'); b.disabled = true; b.textContent = 'Buscando…';
-  try{
-    const g = parseCoords(v) || await geocode(v);
-    if (!g) toast('No encuentro ese sitio');
-    else { stopGps(); heading = null; pos = { lat: g.lat, lng: g.lng, manual: true, label: v }; road = {}; roadFrom = null; closeSheets(); render(); maybeRoad(true); }
-  }catch{ toast('Sin conexión'); }
-  b.disabled = false; b.textContent = 'Buscar';
+  busy($('#btnPlaceGo'), true);
+  let g = parseCoords(v); if (!g){ try{ g = await geocode(v); }catch{} }
+  busy($('#btnPlaceGo'), false);
+  if (!g) return toast('No encuentro ese sitio');
+  stopGps(); heading = null; pos = { ...g, manual: true, label: v }; road = {}; roadFrom = null;
+  hideSheets(); render(); maybeRoad(true);
 };
 $('#placeQ').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnPlaceGo').click(); });
-function backToGps(){ pos = null; road = {}; roadFrom = null; closeSheets(); startGps(); }
-$('#btnPlaceGps').onclick = backToGps;
 
-/* Ajustes */
-$('#btnSettings').onclick = () => { $('#optRoad').checked = store.get(LS.road, true); paintToken(); openSheet('#sheetSettings'); };
-$('#optRoad').onchange = e => { store.set(LS.road, e.target.checked); road = {}; roadFrom = null; render(); maybeRoad(true); };
-$('#btnExport').onclick = async () => {
-  const json = JSON.stringify(estaciones.map(({ id, ...r }) => r), null, 2);
-  const blob = new Blob([json], { type: 'application/json' });
-  const file = new File([blob], 'reserva-gasolineras.json', { type: 'application/json' });
-  if (navigator.canShare?.({ files: [file] })){ try{ await navigator.share({ files: [file] }); return; }catch{} }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
-};
-$('#btnImport').onclick = () => $('#fileImport').click();
-$('#fileImport').onchange = async ev => {
-  const f = ev.target.files[0]; if (!f) return;
-  try{
-    const arr = JSON.parse(await f.text()); if (!Array.isArray(arr)) throw 0;
-    const add = arr.map(e => ({ ...e, id: uid(), lat: e.lat != null ? +e.lat : undefined, lng: e.lng != null ? +e.lng : undefined }));
-    const replace = estaciones.length && confirm(`Importar ${add.length}. ¿Sustituir las ${estaciones.length} actuales? Cancelar las añade.`);
-    if (await commit(list => replace ? add : list.concat(add), `Importar ${add.length} gasolineras`)){ closeSheets(); toast(`${add.length} importadas`); }
-  }catch{ toast('Ese archivo no vale'); }
-  ev.target.value = '';
-};
-$('#btnWipe').onclick = async () => {
-  if (!estaciones.length || !confirm(`Se borran las ${estaciones.length} gasolineras para todos. ¿Seguro?`)) return;
-  if (await commit(() => [], 'Vaciar lista')){ closeSheets(); toast('Lista vacía'); }
-};
-
-/* Token */
-function paintToken(){ $('#tokenState').textContent = store.get(LS.token, '') ? 'Conectado. Los cambios se guardan en el repositorio y los ve cualquier navegador.' : 'Sin token en este móvil: puedes ver la lista pero no cambiarla.'; }
-$('#btnToken').onclick = () => { closeSheets(); setTimeout(() => openSheet('#sheetToken'), 50); };
-$('#btnReload').onclick = async () => { await loadList(); toast(offline ? 'Sin conexión: lista guardada' : 'Lista al día'); };
-$('#btnTokenSave').onclick = async () => {
-  const t = $('#tokenIn').value.trim(); if (!t) return toast('Pega el token');
-  store.set(LS.token, t); $('#tokenIn').value = '';
-  const p = pendingOp; pendingOp = null; closeSheets();
-  if (p){ if (await commit(p.op, p.message)) toast('Guardado'); } else toast('Token guardado en este móvil');
-};
-$('#btnTokenOff').onclick = () => { store.set(LS.token, ''); pendingOp = null; closeSheets(); toast('Token quitado'); };
-
-window.openEdit = openEdit;
+/* ---------- Arranque ---------- */
 render(); startGps(); loadList();
-(() => {
-  const p = new URLSearchParams(location.search);
-  const shared = ['title', 'text', 'url'].map(k => p.get(k)).filter(Boolean).join('\n');
-  if (shared){ history.replaceState(null, '', location.pathname); setTimeout(() => importShared(shared), 400); }
-})();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 setInterval(() => { if (!document.hidden) loadList(); }, 5 * 60 * 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && pos && !pos.manual) maybeRoad(); });
+(() => {  /* Ubicación compartida desde otra app (Android) o desde un atajo (iPhone) */
+  const p = new URLSearchParams(location.search);
+  const shared = ['title', 'text', 'url'].map(k => p.get(k)).filter(Boolean).join('\n');
+  if (shared){ history.replaceState(null, '', location.pathname); setTimeout(() => { openAdd(); useText(shared); }, 300); }
+})();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
