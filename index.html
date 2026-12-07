@@ -486,7 +486,7 @@ async function reversePlace(c){
     const prov = a.province || a.state_district || a.county || '';
     return {
       direccion: [[a.road, a.house_number].filter(Boolean).join(' '), town, prov].filter(Boolean).join(', '),
-      localidad: zona(prov, a.state || '')
+      localidad: zona(prov, a.state || '', town)
     };
   }catch{ return { direccion: '', localidad: '' }; }
 }
@@ -498,11 +498,12 @@ const CCAA = { 'comunidad valenciana': 'C. Valenciana', 'comunitat valenciana': 
   'andalucía': 'Andalucía', 'extremadura': 'Extremadura', 'castilla y león': 'Castilla y León', 'castilla-la mancha': 'Castilla-La Mancha' };
 const PROV = { 'valència': 'Valencia', 'alacant': 'Alicante', 'castelló': 'Castellón', 'la coruña': 'A Coruña', 'girona': 'Girona', 'lleida': 'Lleida',
   'gipuzkoa': 'Gipuzkoa', 'bizkaia': 'Bizkaia', 'araba': 'Álava', 'illes balears': 'Baleares', 'ourense': 'Ourense', 'nafarroa': 'Navarra' };
-function zona(prov, state){
+function zona(prov, state, town){
   const first = s => String(s || '').split('/')[0].trim();
   let p = first(prov), c = first(state);
   p = PROV[p.toLowerCase()] || CCAA[p.toLowerCase()] || p; c = CCAA[c.toLowerCase()] || c;
-  if (p && c && p.toLowerCase() === c.toLowerCase()) c = '';
+  /* Comunidades de una sola provincia (Madrid, Asturias, Murcia…): se pone el pueblo para que se sepa dónde está */
+  if (p && c && p.toLowerCase() === c.toLowerCase()) return [town && town.toLowerCase() !== p.toLowerCase() ? town : '', p].filter(Boolean).join(', ');
   return [p, c].filter(Boolean).join(', ');
 }
 const reverseAddr = async c => (await reversePlace(c)).direccion;
