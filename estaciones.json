@@ -76,5 +76,13 @@
     "lng": -3.993783,
     "marca": "Ballenoil",
     "localidad": "Comunidad de Madrid, Madrid"
+  },
+  {
+    "id": "6j5812apgbbw",
+    "nombre": "Alcampo Arroyomolinos",
+    "descuento": "",
+    "direccion": "",
+    "lat": 40.264589,
+    "lng": -3.91787
   }
 ]
