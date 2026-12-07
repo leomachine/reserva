@@ -77,6 +77,7 @@ a{color:inherit}
 /* Mapa de cobertura */
 .cover{position:relative;height:250px;border-radius:16px;overflow:hidden;margin-bottom:16px;background:#0e1012;box-shadow:0 0 0 1.5px var(--asphalt-3) inset}
 .cover .leaflet-container{background:#0e1012}
+.dark-tiles{filter:invert(1) hue-rotate(185deg) brightness(.85) contrast(.9) saturate(.6)}
 .cover-tag{position:absolute;left:10px;top:10px;z-index:500;background:rgba(22,24,26,.85);backdrop-filter:blur(6px);border-radius:8px;padding:6px 10px;
   font:600 13px/1 var(--cond);letter-spacing:.1em;text-transform:uppercase;color:var(--paint-dim);pointer-events:none}
 .cover-tag b{color:var(--amber);font-weight:700}
@@ -657,8 +658,7 @@ function renderCover(bestId){
   if (!loaded || !withXY.length || !window.L) return;
   if (!cover){
     cover = L.map('cover', { zoomControl: false, attributionControl: true, tap: true }).setView([40.2, -3.6], 5);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd',
-      attribution: '© OpenStreetMap © CARTO' }).addTo(cover);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap', className: 'dark-tiles' }).addTo(cover);
     coverLayer = L.layerGroup().addTo(cover);
     $('#coverAll').onclick = fitAll;
   }
