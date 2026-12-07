@@ -75,7 +75,7 @@ a{color:inherit}
 .btn:disabled{opacity:.55}
 .go{margin:10px 0 4px}
 /* Mapa de cobertura */
-.cover{position:relative;isolation:isolate;z-index:0;height:calc(100dvh - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:300px;border-radius:16px;overflow:hidden;background:#0e1012;box-shadow:0 0 0 1.5px var(--asphalt-3) inset}
+.cover{position:relative;isolation:isolate;z-index:0;height:calc(100dvh - 180px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:300px;border-radius:16px;overflow:hidden;background:#0e1012;box-shadow:0 0 0 1.5px var(--asphalt-3) inset}
 .cover .leaflet-container{background:#0e1012}
 .dark-tiles{filter:invert(1) hue-rotate(185deg) brightness(.85) contrast(.9) saturate(.6)}
 .cover-tag{position:absolute;left:10px;top:10px;z-index:500;background:rgba(22,24,26,.85);backdrop-filter:blur(6px);border-radius:8px;padding:6px 10px;
@@ -221,7 +221,6 @@ a{color:inherit}
       <div class="cover-tag" id="coverTag"></div>
       <button class="cover-all" id="coverAll">Ver todas</button>
     </div>
-    <p class="maptip">Toca una chincheta para ir a esa gasolinera.</p>
   </div>
 </div>
 
@@ -725,7 +724,7 @@ function renderCover(bestId){
     else meMarker.setLatLng([pos.lat, pos.lng]);
   } else if (meMarker){ meMarker.remove(); meMarker = null; }
   const provs = new Set(withXY.map(e => locOf(e).split(',').pop().trim()).filter(Boolean));
-  $('#coverTag').innerHTML = withXY.length ? `<b>${withXY.length}</b> gasolineras${provs.size ? ` · <b>${provs.size}</b> provincias` : ''}` : 'Aún no hay gasolineras';
+  $('#coverTag').innerHTML = withXY.length ? `<b>${withXY.length}</b> gasolineras${provs.size ? ` · <b>${provs.size}</b> ${provs.size === 1 ? 'comunidad' : 'comunidades'}` : ''}` : 'Aún no hay gasolineras';
   const key = withXY.map(e => e.id + e.lat + e.lng).join('|');
   if (key !== coverKey){ coverKey = key; setTimeout(() => { cover.invalidateSize(); fitAll(); setTab.fitted = true; }, 50); }
 }
