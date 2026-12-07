@@ -73,7 +73,19 @@ a{color:inherit}
 .btn.dark{background:var(--asphalt-3);color:var(--paint)}
 .btn.line{background:transparent;color:var(--paint);box-shadow:0 0 0 1.5px var(--asphalt-3) inset}
 .btn:disabled{opacity:.55}
-.go{display:grid;grid-template-columns:1fr 110px;gap:10px;margin:14px 0 6px}
+.go{margin:14px 0 6px}
+.go .alt{display:block;margin:10px auto 0;text-align:center}
+.apps{display:grid;gap:10px}
+.app{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--asphalt);border:0;border-radius:16px;padding:14px 16px;
+  box-shadow:0 0 0 1.5px var(--asphalt-3) inset;text-decoration:none;color:var(--paint)}
+.app .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;flex:none;font:700 20px/1 var(--cond);color:#fff}
+.app .ic svg{width:24px;height:24px}
+.app b{display:block;font:700 21px/1.1 var(--cond);letter-spacing:.02em}
+.app span span{display:block;font-size:14px;color:var(--paint-dim);margin-top:2px}
+.dest{font:700 22px/1.1 var(--cond);margin:-4px 0 4px}
+.dest-sub{font-size:15px;color:var(--paint-dim);margin:0 0 16px}
+.remember{display:flex;align-items:center;gap:12px;margin:16px 2px 4px;font-size:16px}
+.remember input{width:24px;height:24px;accent-color:var(--amber);margin:0}
 
 .lane{height:4px;margin:26px 0 20px;background:repeating-linear-gradient(90deg,var(--paint) 0 34px,transparent 34px 60px);opacity:.7;border-radius:2px}
 
@@ -218,6 +230,17 @@ a{color:inherit}
   </div>
 </div>
 
+<!-- Abrir con -->
+<div class="sheet" id="sheetGo">
+  <div class="sheet-head"><h3>Abrir con</h3><button class="x" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="sheet-body">
+    <div class="dest" id="goName"></div>
+    <div class="dest-sub" id="goSub"></div>
+    <div class="apps" id="goApps"></div>
+    <label class="remember"><input type="checkbox" id="goRemember"> Usar siempre esta app</label>
+  </div>
+</div>
+
 <!-- Otro sitio -->
 <div class="sheet" id="sheetPlace">
   <div class="sheet-head"><h3>Buscar en otro sitio</h3><button class="x" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -332,8 +355,52 @@ function dir(e){
 }
 const kmParts = km => km < 1 ? [String(Math.round(km * 100) * 10), 'm'] : [km < 10 ? km.toFixed(1).replace('.', ',') : String(Math.round(km)), 'km'];
 const fmtMin = m => m < 60 ? `${Math.max(1, Math.round(m))} min` : `${Math.floor(m/60)} h ${String(Math.round(m%60)).padStart(2,'0')} min`;
-const gmaps = e => `https://www.google.com/maps/dir/?api=1&destination=${e.lat},${e.lng}&travelmode=driving`;
-const waze = e => `https://waze.com/ul?ll=${e.lat},${e.lng}&navigate=yes`;
+/* ---------- Apps de navegación ---------- */
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const ANDROID = /Android/i.test(navigator.userAgent);
+const NAV = [
+  { id: 'google', name: 'Google Maps', sub: 'Ruta en coche', color: '#1a73e8', ic: 'G',
+    url: e => `https://www.google.com/maps/dir/?api=1&destination=${e.lat},${e.lng}&travelmode=driving` },
+  { id: 'waze', name: 'Waze', sub: 'Con avisos de tráfico y radares', color: '#33ccff', ic: 'W',
+    url: e => `https://waze.com/ul?ll=${e.lat},${e.lng}&navigate=yes` },
+  { id: 'apple', name: 'Mapas de Apple', sub: 'Ruta en coche', color: '#34c759', ic: 'A', only: () => IOS,
+    url: e => `https://maps.apple.com/?daddr=${e.lat},${e.lng}&dirflg=d` },
+  { id: 'otra', name: 'Otra app', sub: 'Radarbot, Sygic, TomTom… las que tengas instaladas', color: '#5c6267', ic: '⋯', only: () => ANDROID,
+    url: e => `geo:${e.lat},${e.lng}?q=${e.lat},${e.lng}(${encodeURIComponent(e.nombre || 'Gasolinera')})` },
+  { id: 'copiar', name: 'Copiar coordenadas', sub: 'Para pegarlas en cualquier app', color: '#2c3034', ic: '⧉', copy: true }
+].filter(a => !a.only || a.only());
+const navApp = () => NAV.find(a => a.id === store.get('reserva.nav', ''));
+let goTarget = null;
+function launch(app, e){
+  if (app.copy){
+    const t = `${e.lat.toFixed(6)}, ${e.lng.toFixed(6)}`;
+    (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => toast('Coordenadas copiadas'), () => prompt('Copia las coordenadas:', t));
+    return;
+  }
+  location.href = app.url(e);
+}
+function openGo(id, forcePick){
+  const e = estaciones.find(x => x.id === id); if (!e) return;
+  const fav = navApp();
+  if (fav && !forcePick) return launch(fav, e);
+  goTarget = e;
+  $('#goName').textContent = e.nombre || 'Gasolinera';
+  $('#goSub').textContent = [e.descuento, e.direccion].filter(Boolean).join(' · ');
+  $('#goRemember').checked = false;
+  $('#goApps').innerHTML = NAV.map(a => `<button class="app" data-app="${a.id}"><span class="ic" style="background:${a.color}">${a.ic}</span><span><b>${a.name}</b><span>${a.sub}</span></span></button>`).join('');
+  showSheet('#sheetGo');
+}
+$('#goApps').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-app]'); if (!b || !goTarget) return;
+  const app = NAV.find(a => a.id === b.dataset.app);
+  if ($('#goRemember').checked && !app.copy){ store.set('reserva.nav', app.id); render(); }
+  const e = goTarget; hideSheets();
+  setTimeout(() => launch(app, e), 150);
+});
+document.addEventListener('click', ev => {
+  const g = ev.target.closest('[data-go]'); if (g) return openGo(g.dataset.go);
+  const p = ev.target.closest('[data-pick]'); if (p) return openGo(p.dataset.pick, true);
+});
 
 /* ---------- Leer ubicaciones de cualquier formato ---------- */
 function parseCoords(text){
@@ -485,8 +552,8 @@ function render(){
         ${e.descuento ? `<div class="deal">${esc(e.descuento)}</div>` : ''}
       </div></div>
       <div class="go">
-        <a class="btn amber" href="${gmaps(e)}" target="_blank" rel="noopener">${svgNav}Llévame</a>
-        <a class="btn dark" href="${waze(e)}" target="_blank" rel="noopener">Waze</a>
+        <button class="btn amber" data-go="${e.id}">${svgNav}Llévame</button>
+        ${navApp() ? `<button class="linkbtn alt" data-pick="${e.id}">Abrir con otra app</button>` : ''}
       </div>`;
   }
   $('#listWrap').classList.toggle('hidden', estaciones.length < 2);
@@ -503,10 +570,7 @@ function render(){
       </button>
       <div class="more">
         ${e.direccion ? `<div class="txt">${esc(e.direccion)}</div>` : ''}
-        <div class="acts">
-          <a class="btn amber" href="${gmaps(e)}" target="_blank" rel="noopener">Llévame</a>
-          <a class="btn dark" href="${waze(e)}" target="_blank" rel="noopener">Waze</a>
-        </div>
+        <button class="btn amber" data-go="${e.id}">${svgNav}Llévame</button>
         <button class="linkbtn" data-edit="${e.id}">Cambiar datos</button>
       </div>
     </div>`;
