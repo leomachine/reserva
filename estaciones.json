@@ -33,5 +33,14 @@
     "lat": 38.230458,
     "lng": -6.296736,
     "marca": "Galp"
+  },
+  {
+    "id": "iindyggiqaq1",
+    "nombre": "Repsol",
+    "descuento": "",
+    "direccion": "Avenida Alcalde Alfonso Molina, La Coruña, Galicia",
+    "lat": 43.333645,
+    "lng": -8.402488,
+    "marca": "Repsol"
   }
 ]
