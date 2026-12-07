@@ -223,11 +223,11 @@ a{color:inherit}
 
 <!-- Clave de GitHub (solo la primera vez que se guarda en un móvil) -->
 <div class="sheet" id="sheetToken">
-  <div class="sheet-head"><h3>Un paso, solo una vez</h3><button class="x" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="sheet-head"><h3>Contraseña</h3><button class="x" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="sheet-body">
-    <p class="note">Para que lo que guardes lo vea todo el mundo, este móvil necesita tu clave de GitHub. Se pide una sola vez.</p>
-    <div class="f"><label>Clave de GitHub</label><input id="tokenIn" type="password" placeholder="Pégala aquí" autocomplete="off"></div>
-    <div class="stack"><button class="btn amber" id="btnTokenSave">Guardar</button></div>
+    <p class="note">Para guardar cambios hace falta la contraseña de Reserva. Solo se pide una vez en cada móvil.</p>
+    <div class="f"><input id="tokenIn" type="password" placeholder="Contraseña" autocomplete="current-password"></div>
+    <div class="stack"><button class="btn amber" id="btnTokenSave">Entrar</button></div>
   </div>
 </div>
 
@@ -290,7 +290,7 @@ async function commit(op, message){
       const r = await fetch(API, { method: 'PUT', headers: { ...ghHeaders(), 'Content-Type': 'application/json' },
         body: JSON.stringify({ message, branch: REPO.branch, content: b64enc(JSON.stringify(next, null, 2) + '\n'), ...(sha ? { sha } : {}) }) });
       if (r.status === 409 || r.status === 422) continue;
-      if (r.status === 401 || r.status === 403){ store.set(LS.token, ''); pendingOp = { op, message }; toast('Esa clave no vale. Prueba otra'); showSheet('#sheetToken'); return false; }
+      if (r.status === 401 || r.status === 403){ store.set(LS.token, ''); pendingOp = { op, message }; toast('Vuelve a poner la contraseña'); showSheet('#sheetToken'); return false; }
       if (!r.ok) throw new Error(r.status);
       estaciones = next; store.set(LS.cache, next); render(); maybeRoad(true);
       return true;
@@ -645,8 +645,21 @@ $('#btnDelete').onclick = async () => {
   const id = editId;
   if (await commit(list => list.filter(x => x.id !== id), `Eliminar: ${e?.nombre || id}`)){ hideSheets(); toast('Eliminada'); }
 };
+/* La clave de GitHub está cifrada en clave.json; la contraseña la descifra en el propio móvil */
+async function unlock(pass){
+  const j = await (await fetch(`clave.json?t=${Date.now()}`, { cache: 'no-store' })).json();
+  const b = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b(j.salt), iterations: j.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b(j.iv) }, key, b(j.data)));
+}
+$('#tokenIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnTokenSave').click(); });
 $('#btnTokenSave').onclick = async () => {
-  const t = $('#tokenIn').value.trim(); if (!t) return toast('Pega la clave');
+  const pass = $('#tokenIn').value; if (!pass) return toast('Escribe la contraseña');
+  const btn = $('#btnTokenSave'); btn.disabled = true;
+  let t = null; try{ t = await unlock(pass); }catch{}
+  btn.disabled = false;
+  if (!t) return toast('Contraseña incorrecta');
   store.set(LS.token, t); $('#tokenIn').value = '';
   const p = pendingOp; pendingOp = null; hideSheets();
   if (p && await commit(p.op, p.message)) toast('Guardada');
