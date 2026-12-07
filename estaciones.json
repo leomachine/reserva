@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "id": "6an5sdtm9rag",
+    "nombre": "Repsol",
+    "descuento": "",
+    "direccion": "N-550, Pontevedra, Pontevedra",
+    "lat": 42.398227,
+    "lng": -8.635904,
+    "marca": "Repsol"
+  }
+]
