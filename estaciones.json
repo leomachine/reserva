@@ -42,5 +42,14 @@
     "lat": 43.333645,
     "lng": -8.402488,
     "marca": "Repsol"
+  },
+  {
+    "id": "8d24bvw6r8t4",
+    "nombre": "Moeve",
+    "descuento": "",
+    "direccion": "Autopista Zaragoza-Mediterráneo, el Mirador del Penedès, Tarragona",
+    "lat": 41.286379,
+    "lng": 1.41431,
+    "marca": "Moeve"
   }
 ]
