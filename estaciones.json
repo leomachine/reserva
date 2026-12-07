@@ -7,7 +7,7 @@
     "lat": 42.398227,
     "lng": -8.635904,
     "marca": "Repsol",
-    "localidad": "Pontevedra"
+    "localidad": "Pontevedra, Galicia"
   },
   {
     "id": "inkkk0z8ngpj",
@@ -17,7 +17,7 @@
     "lat": 41.532199,
     "lng": 2.104631,
     "marca": "Repsol",
-    "localidad": "Sabadell, Barcelona"
+    "localidad": "Barcelona, Cataluña"
   },
   {
     "id": "7szijgx3p3s9",
@@ -26,7 +26,7 @@
     "direccion": "Avenida de los Reyes Católicos, Alfafar, Valencia",
     "lat": 39.417402,
     "lng": -0.378908,
-    "localidad": "Alfafar, Valencia"
+    "localidad": "Valencia, C. Valenciana"
   },
   {
     "id": "6rx8r7sppoom",
@@ -36,7 +36,7 @@
     "lat": 38.230458,
     "lng": -6.296736,
     "marca": "Galp",
-    "localidad": "Fuente de Cantos, Badajoz"
+    "localidad": "Badajoz, Extremadura"
   },
   {
     "id": "iindyggiqaq1",
@@ -46,7 +46,7 @@
     "lat": 43.333645,
     "lng": -8.402488,
     "marca": "Repsol",
-    "localidad": "La Coruña"
+    "localidad": "A Coruña, Galicia"
   },
   {
     "id": "8d24bvw6r8t4",
@@ -56,7 +56,7 @@
     "lat": 41.286379,
     "lng": 1.41431,
     "marca": "Moeve",
-    "localidad": "El Mirador del Penedès, Tarragona"
+    "localidad": "Tarragona, Cataluña"
   },
   {
     "id": "hmdfv630vlve",
@@ -65,6 +65,6 @@
     "direccion": "Magallón-La Almunia de Doña Godina, La Almunia de Doña Godina, Zaragoza",
     "lat": 41.488687,
     "lng": -1.379822,
-    "localidad": "La Almunia de Doña Godina, Zaragoza"
+    "localidad": "Zaragoza, Aragón"
   }
 ]

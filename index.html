@@ -484,30 +484,44 @@ async function reversePlace(c){
   try{
     const a = (await nominatim(`reverse?zoom=18&lat=${c.lat}&lon=${c.lng}`)).address || {};
     const town = a.city || a.town || a.village || a.municipality || a.suburb || '';
-    const prov = a.province || a.state_district || a.county || a.state || '';
+    const prov = a.province || a.state_district || a.county || '';
     return {
       direccion: [[a.road, a.house_number].filter(Boolean).join(' '), town, prov].filter(Boolean).join(', '),
-      localidad: [...new Set([town, prov].filter(Boolean))].join(', ')
+      localidad: zona(prov, a.state || '')
     };
   }catch{ return { direccion: '', localidad: '' }; }
 }
+/* "Provincia, Comunidad" en corto y en castellano */
+const CCAA = { 'comunidad valenciana': 'C. Valenciana', 'comunitat valenciana': 'C. Valenciana', 'cataluña': 'Cataluña', 'catalunya': 'Cataluña',
+  'galicia': 'Galicia', 'principado de asturias': 'Asturias', 'asturias': 'Asturias', 'comunidad de madrid': 'Madrid', 'región de murcia': 'Murcia',
+  'comunidad foral de navarra': 'Navarra', 'navarra': 'Navarra', 'nafarroa': 'Navarra', 'illes balears': 'Baleares', 'islas baleares': 'Baleares',
+  'país vasco': 'País Vasco', 'euskadi': 'País Vasco', 'canarias': 'Canarias', 'cantabria': 'Cantabria', 'la rioja': 'La Rioja', 'aragón': 'Aragón',
+  'andalucía': 'Andalucía', 'extremadura': 'Extremadura', 'castilla y león': 'Castilla y León', 'castilla-la mancha': 'Castilla-La Mancha' };
+const PROV = { 'valència': 'Valencia', 'alacant': 'Alicante', 'castelló': 'Castellón', 'la coruña': 'A Coruña', 'girona': 'Girona', 'lleida': 'Lleida',
+  'gipuzkoa': 'Gipuzkoa', 'bizkaia': 'Bizkaia', 'araba': 'Álava', 'illes balears': 'Baleares', 'ourense': 'Ourense', 'nafarroa': 'Navarra' };
+function zona(prov, state){
+  const first = s => String(s || '').split('/')[0].trim();
+  let p = first(prov), c = first(state);
+  p = PROV[p.toLowerCase()] || p; c = CCAA[c.toLowerCase()] || c;
+  if (p && c && p.toLowerCase() === c.toLowerCase()) c = '';
+  return [p, c].filter(Boolean).join(', ');
+}
 const reverseAddr = async c => (await reversePlace(c)).direccion;
 /* Dónde está cada gasolinera, sin tener que abrirla */
-const locCache = store.get('reserva.loc', {});
+const locCache = store.get('reserva.zona', {});
 const locKey = e => `${(+e.lat).toFixed(4)},${(+e.lng).toFixed(4)}`;
 function locOf(e){
   const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
   if (e.localidad) return cap(e.localidad);
   if (locCache[locKey(e)]) return cap(locCache[locKey(e)]);
-  const p = String(e.direccion || '').split(',').map(s => s.trim()).filter(Boolean);
-  return p.length >= 2 ? cap([...new Set(p.slice(-2))].join(', ')) : '';
+  return '';
 }
 let locBusy = false;
 async function fillLocalities(){
   if (locBusy) return; locBusy = true;
   for (const e of estaciones.filter(x => hasXY(x) && !x.localidad && !locCache[locKey(x)])){
     const r = await reversePlace(e);
-    if (r.localidad){ locCache[locKey(e)] = r.localidad; store.set('reserva.loc', locCache); render(); }
+    if (r.localidad){ locCache[locKey(e)] = r.localidad; store.set('reserva.zona', locCache); render(); }
   }
   locBusy = false;
 }
