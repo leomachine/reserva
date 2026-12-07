@@ -501,7 +501,7 @@ const PROV = { 'valència': 'Valencia', 'alacant': 'Alicante', 'castelló': 'Cas
 function zona(prov, state){
   const first = s => String(s || '').split('/')[0].trim();
   let p = first(prov), c = first(state);
-  p = PROV[p.toLowerCase()] || p; c = CCAA[c.toLowerCase()] || c;
+  p = PROV[p.toLowerCase()] || CCAA[p.toLowerCase()] || p; c = CCAA[c.toLowerCase()] || c;
   if (p && c && p.toLowerCase() === c.toLowerCase()) c = '';
   return [p, c].filter(Boolean).join(', ');
 }
@@ -880,6 +880,13 @@ $('#btnSave').onclick = async () => {
   if (!draft) return step(1);
   const nombre = $('#fNombre').value.trim();
   if (!nombre) return toast('Ponle un nombre');
+  if (!draft.localidad){
+    const b0 = $('#btnSave'); b0.disabled = true; b0.textContent = 'Guardando…';
+    const rp = await reversePlace(draft);
+    draft.localidad = rp.localidad;
+    if (!$('#addrOut').textContent.trim() || $('#addrOut').textContent.includes('Buscando')) $('#addrOut').textContent = rp.direccion;
+    b0.disabled = false; b0.textContent = 'Guardar';
+  }
   const d = { nombre, descuento: $('#fDesc').value.trim(), direccion: $('#addrOut').textContent.replace('Buscando la gasolinera…', '').trim(),
     lat: +draft.lat.toFixed(6), lng: +draft.lng.toFixed(6) };
   if (draft.marca) d.marca = draft.marca;
