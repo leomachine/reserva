@@ -350,6 +350,30 @@ async function reverseAddr(c){
     return [[a.road, a.house_number].filter(Boolean).join(' '), a.village || a.town || a.city || a.municipality, a.province || a.state].filter(Boolean).join(', ');
   }catch{ return ''; }
 }
+const BRANDS = ['Repsol','Cepsa','Moeve','BP','Galp','Shell','Petronor','Campsa','Ballenoil','Plenoil','Petroprix','Avia','Disa','Carrefour','Alcampo','Eroski','Esclatoil','Q8','Meroil','Bonarea','Petrocat','Agla','Gasexpress','Tamoil','Easygas','Valcarce','Iberdoex','Simon Grup','Low Cost'];
+function brandIn(text){
+  const p = text.match(/\(([^)]+)\)/); if (p) return p[1].trim();
+  const low = text.toLowerCase();
+  return BRANDS.find(b => new RegExp(`\\b${b.toLowerCase()}\\b`).test(low)) || '';
+}
+/* Busca la gasolinera real alrededor de un punto. radio en grados (0.005 ≈ 500 m) */
+async function findStation(c, brand, roadRef, radio){
+  const vb = [c.lng - radio, c.lat + radio, c.lng + radio, c.lat - radio].join(',');
+  const pick = list => {
+    const fuel = list.filter(x => x.type === 'fuel' || x.category === 'amenity' && /fuel/.test(x.type))
+      .map(x => ({ lat: +x.lat, lng: +x.lon, name: x.name || x.display_name.split(',')[0], full: x.display_name }));
+    if (!fuel.length) return null;
+    const score = s => dist(c, s) - (roadRef && s.full.includes(roadRef) ? 50 : 0) - (brand && (s.name + s.full).toLowerCase().includes(brand.toLowerCase()) ? 100 : 0);
+    return fuel.sort((a, b) => score(a) - score(b))[0];
+  };
+  for (const q of [brand, 'gasolinera'].filter(Boolean)){
+    try{
+      const s = pick(await nominatim(`search?limit=15&bounded=1&viewbox=${vb}&q=${encodeURIComponent(q)}`));
+      if (s) return { lat: s.lat, lng: s.lng, t: { name: s.name, brand: brand || BRANDS.find(b => s.name.toLowerCase().includes(b.toLowerCase())) || '' } };
+    }catch{}
+  }
+  return nearestFuel(c);
+}
 async function nearestFuel(c){
   const q = `[out:json][timeout:8];nwr(around:200,${c.lat},${c.lng})[amenity=fuel];out center tags;`;
   for (const u of ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.private.coffee/api/interpreter']){
@@ -533,16 +557,17 @@ function openEdit(id){
   showSheet('#sheetAdd'); ensureMap(); placePin({ lat: e.lat, lng: e.lng }); step(2);
 }
 /* Con un punto en la mano: busca la gasolinera que hay ahí y rellena lo que pueda */
-async function gotPoint(c, hint){
+async function gotPoint(c, hint, opt = {}){
   placePin(c); step(2);
   $('#addrOut').textContent = 'Buscando la gasolinera…';
-  const f = await nearestFuel(c);
+  const f = await findStation(c, opt.brand || '', opt.ref || '', opt.radio || 0.004);
   if (f){
     placePin({ lat: f.lat, lng: f.lng });
     if (!$('#fNombre').value) $('#fNombre').value = f.t.name || f.t.brand || '';
     draft.marca = f.t.brand || f.t.operator || '';
   }
   if (!$('#fNombre').value && hint) $('#fNombre').value = hint;
+  if (!f) toast('No sé qué gasolinera es exactamente. Mueve la chincheta encima', 4000);
   $('#addrOut').textContent = await reverseAddr(draft) || '';
   if (!$('#fNombre').value) $('#fNombre').focus(); else $('#fDesc').focus();
 }
@@ -554,17 +579,35 @@ $('#cHere').onclick = async () => {
   catch{ toast('No puedo ver tu ubicación. Prueba con otra opción', 3500); }
   busy($('#cHere'), false);
 };
+function addressTries(raw){
+  const clean = raw.replace(/\([^)]*\)/g, ' ').replace(/https?:\/\/\S+/g, ' ');
+  const parts = clean.split(/[,\n]+/).map(s => s.trim()).filter(Boolean)
+    .filter(s => !/^(es|esp|españa|spain|[a-z]{2})$/i.test(s));                 // fuera "GA", "ES"…
+  const cp = (clean.match(/\b\d{5}\b/) || [])[0] || '';
+  const words = parts.filter(s => !/^\d+(\s*[a-z])?$/i.test(s) && s !== cp); // fuera "126", "4 D", el CP
+  const town = words[words.length - 1] || '';
+  const ref = (clean.match(/\b[A-Z]{1,3}-\d{1,4}\b/) || [])[0] || '';
+  return [...new Set([
+    parts.join(', '),
+    [words.join(', '), cp].filter(Boolean).join(', '),
+    ref && town ? `${ref}, ${town}` : '',
+    [cp, town].filter(Boolean).join(' '),
+    town
+  ].filter(s => s && s.length > 2))];
+}
 async function useText(text){
   text = String(text || '').trim();
   if (!text) return toast('No hay nada copiado. Copia primero la ubicación', 3500);
-  const lines = text.split(/\n+/).map(s => s.trim()).filter(s => s && !/https?:\/\//i.test(s) && !parseCoords(s));
-  let c = parseCoords(text);
-  if (!c && lines.length){
-    try{ c = await geocode(lines.length > 1 ? lines.slice(1).join(', ') : lines[0]); }catch{}
-    if (!c && lines.length > 1){ try{ c = await geocode(lines.join(', ')); }catch{} }
-  }
-  if (!c) return toast('No encuentro la ubicación en lo que has copiado. Prueba a buscar la dirección', 4000);
-  await gotPoint(c, lines.length > 1 ? lines[0] : '');
+  const brand = brandIn(text), ref = (text.match(/\b[A-Z]{1,3}-\d{1,4}\b/) || [])[0] || '';
+  const exact = parseCoords(text);
+  if (exact) return gotPoint(exact, brand);
+  $('#step1').querySelector('.note').textContent = 'Buscando…';
+  let c = null, fino = false;
+  const tries = addressTries(text);
+  for (let i = 0; i < tries.length && !c; i++){ try{ c = await geocode(tries[i] + ', España'); fino = i < 3; }catch{} }
+  $('#step1').querySelector('.note').textContent = '¿Dónde está la gasolinera?';
+  if (!c) return toast('No encuentro ese sitio. Prueba con "Buscar la dirección"', 4000);
+  await gotPoint(c, brand, { brand, ref, radio: fino ? 0.02 : 0.06 });
 }
 $('#cPaste').onclick = async () => {
   busy($('#cPaste'), true);
@@ -577,9 +620,8 @@ $('#cType').onclick = () => { $('#typeBox').classList.remove('hidden'); $('#addr
 $('#btnFind').onclick = async () => {
   const v = $('#addrIn').value.trim(); if (!v) return;
   busy($('#btnFind'), true);
-  let c = parseCoords(v); if (!c){ try{ c = await geocode(v); }catch{} }
+  await useText(v);
   busy($('#btnFind'), false);
-  c ? gotPoint(c) : toast('No encuentro esa dirección. Pon calle y pueblo', 3500);
 };
 $('#addrIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnFind').click(); });
 $('#btnBack').onclick = () => step(1);
