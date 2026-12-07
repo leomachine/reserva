@@ -474,10 +474,11 @@ const reverseAddr = async c => (await reversePlace(c)).direccion;
 const locCache = store.get('reserva.loc', {});
 const locKey = e => `${(+e.lat).toFixed(4)},${(+e.lng).toFixed(4)}`;
 function locOf(e){
-  if (e.localidad) return e.localidad;
-  if (locCache[locKey(e)]) return locCache[locKey(e)];
+  const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+  if (e.localidad) return cap(e.localidad);
+  if (locCache[locKey(e)]) return cap(locCache[locKey(e)]);
   const p = String(e.direccion || '').split(',').map(s => s.trim()).filter(Boolean);
-  return p.length >= 2 ? [...new Set(p.slice(-2))].join(', ') : '';
+  return p.length >= 2 ? cap([...new Set(p.slice(-2))].join(', ')) : '';
 }
 let locBusy = false;
 async function fillLocalities(){
@@ -647,7 +648,7 @@ const pinSvg = (fill, stroke) => `<svg viewBox="0 0 30 38"><path d="M15 1C7.3 1 
 function fitAll(){
   const pts = estaciones.filter(hasXY).map(e => [e.lat, e.lng]);
   if (!cover) return;
-  if (pts.length > 1) cover.fitBounds(pts, { padding: [36, 36], maxZoom: 11 });
+  if (pts.length > 1) cover.fitBounds(pts, { paddingTopLeft: [30, 64], paddingBottomRight: [30, 24], maxZoom: 11 });
   else if (pts.length === 1) cover.setView(pts[0], 10);
   else cover.setView([40.2, -3.6], 5);
 }

@@ -6,7 +6,8 @@
     "direccion": "N-550, Pontevedra, Pontevedra",
     "lat": 42.398227,
     "lng": -8.635904,
-    "marca": "Repsol"
+    "marca": "Repsol",
+    "localidad": "Pontevedra"
   },
   {
     "id": "inkkk0z8ngpj",
@@ -15,7 +16,8 @@
     "direccion": "",
     "lat": 41.532199,
     "lng": 2.104631,
-    "marca": "Repsol"
+    "marca": "Repsol",
+    "localidad": "Sabadell, Barcelona"
   },
   {
     "id": "7szijgx3p3s9",
@@ -23,7 +25,8 @@
     "descuento": "",
     "direccion": "Avenida de los Reyes Católicos, Alfafar, Valencia",
     "lat": 39.417402,
-    "lng": -0.378908
+    "lng": -0.378908,
+    "localidad": "Alfafar, Valencia"
   },
   {
     "id": "6rx8r7sppoom",
@@ -32,7 +35,8 @@
     "direccion": "Autovía Ruta de la Plata, Fuente de Cantos, Badajoz",
     "lat": 38.230458,
     "lng": -6.296736,
-    "marca": "Galp"
+    "marca": "Galp",
+    "localidad": "Fuente de Cantos, Badajoz"
   },
   {
     "id": "iindyggiqaq1",
@@ -41,7 +45,8 @@
     "direccion": "Avenida Alcalde Alfonso Molina, La Coruña, Galicia",
     "lat": 43.333645,
     "lng": -8.402488,
-    "marca": "Repsol"
+    "marca": "Repsol",
+    "localidad": "La Coruña"
   },
   {
     "id": "8d24bvw6r8t4",
@@ -50,7 +55,8 @@
     "direccion": "Autopista Zaragoza-Mediterráneo, el Mirador del Penedès, Tarragona",
     "lat": 41.286379,
     "lng": 1.41431,
-    "marca": "Moeve"
+    "marca": "Moeve",
+    "localidad": "El Mirador del Penedès, Tarragona"
   },
   {
     "id": "hmdfv630vlve",
@@ -58,6 +64,7 @@
     "descuento": "",
     "direccion": "Magallón-La Almunia de Doña Godina, La Almunia de Doña Godina, Zaragoza",
     "lat": 41.488687,
-    "lng": -1.379822
+    "lng": -1.379822,
+    "localidad": "La Almunia de Doña Godina, Zaragoza"
   }
 ]
