@@ -358,44 +358,59 @@ const fmtMin = m => m < 60 ? `${Math.max(1, Math.round(m))} min` : `${Math.floor
 /* ---------- Apps de navegación ---------- */
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const ANDROID = /Android/i.test(navigator.userAgent);
+const ll = e => `${e.lat},${e.lng}`;
+const enc = encodeURIComponent;
+/* Cada app con su enlace nativo (abre la app instalada) y uno web de respaldo */
 const NAV = [
   { id: 'google', name: 'Google Maps', sub: 'Ruta en coche', color: '#1a73e8', ic: 'G',
-    url: e => `https://www.google.com/maps/dir/?api=1&destination=${e.lat},${e.lng}&travelmode=driving` },
+    web: e => `https://www.google.com/maps/dir/?api=1&destination=${ll(e)}&travelmode=driving`,
+    app: e => IOS ? `comgooglemaps://?daddr=${ll(e)}&directionsmode=driving`
+            : ANDROID ? `google.navigation:q=${ll(e)}&mode=d` : null },
   { id: 'waze', name: 'Waze', sub: 'Con avisos de tráfico y radares', color: '#33ccff', ic: 'W',
-    url: e => `https://waze.com/ul?ll=${e.lat},${e.lng}&navigate=yes` },
+    web: e => `https://www.waze.com/ul?ll=${ll(e)}&navigate=yes`,
+    app: e => IOS ? `waze://?ll=${ll(e)}&navigate=yes`
+            : ANDROID ? `intent://?ll=${ll(e)}&navigate=yes#Intent;scheme=waze;package=com.waze;S.browser_fallback_url=${enc(`https://www.waze.com/ul?ll=${ll(e)}&navigate=yes`)};end` : null },
   { id: 'apple', name: 'Mapas de Apple', sub: 'Ruta en coche', color: '#34c759', ic: 'A', only: () => IOS,
-    url: e => `https://maps.apple.com/?daddr=${e.lat},${e.lng}&dirflg=d` },
+    web: e => `https://maps.apple.com/?daddr=${ll(e)}&dirflg=d`,
+    app: e => `maps://?daddr=${ll(e)}&dirflg=d` },
   { id: 'otra', name: 'Otra app', sub: 'Radarbot, Sygic, TomTom… las que tengas instaladas', color: '#5c6267', ic: '⋯', only: () => ANDROID,
-    url: e => `geo:${e.lat},${e.lng}?q=${e.lat},${e.lng}(${encodeURIComponent(e.nombre || 'Gasolinera')})` },
+    web: e => `geo:${ll(e)}?q=${ll(e)}(${enc(e.nombre || 'Gasolinera')})`, app: () => null },
   { id: 'copiar', name: 'Copiar coordenadas', sub: 'Para pegarlas en cualquier app', color: '#2c3034', ic: '⧉', copy: true }
 ].filter(a => !a.only || a.only());
 const navApp = () => NAV.find(a => a.id === store.get('reserva.nav', ''));
-let goTarget = null;
-function launch(app, e){
-  if (app.copy){
-    const t = `${e.lat.toFixed(6)}, ${e.lng.toFixed(6)}`;
-    (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => toast('Coordenadas copiadas'), () => prompt('Copia las coordenadas:', t));
-    return;
-  }
-  location.href = app.url(e);
+const hrefFor = (a, e) => a.app(e) || a.web(e);
+/* En iPhone, si la app no está instalada el enlace nativo no hace nada: a los 1,5 s se abre la versión web */
+function guard(a, e){
+  if (!IOS || !a.app(e)) return;
+  const t = setTimeout(() => { if (document.visibilityState === 'visible') location.href = a.web(e); }, 1500);
+  document.addEventListener('visibilitychange', () => clearTimeout(t), { once: true });
 }
+function copyCoords(e){
+  const t = `${e.lat.toFixed(6)}, ${e.lng.toFixed(6)}`;
+  (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => toast('Coordenadas copiadas'), () => prompt('Copia las coordenadas:', t));
+}
+let goTarget = null;
 function openGo(id, forcePick){
   const e = estaciones.find(x => x.id === id); if (!e) return;
   const fav = navApp();
-  if (fav && !forcePick) return launch(fav, e);
+  if (fav && !forcePick){ guard(fav, e); location.href = hrefFor(fav, e); return; }
   goTarget = e;
   $('#goName').textContent = e.nombre || 'Gasolinera';
   $('#goSub').textContent = [e.descuento, e.direccion].filter(Boolean).join(' · ');
   $('#goRemember').checked = false;
-  $('#goApps').innerHTML = NAV.map(a => `<button class="app" data-app="${a.id}"><span class="ic" style="background:${a.color}">${a.ic}</span><span><b>${a.name}</b><span>${a.sub}</span></span></button>`).join('');
+  $('#goApps').innerHTML = NAV.map(a => {
+    const inner = `<span class="ic" style="background:${a.color}">${a.ic}</span><span><b>${a.name}</b><span>${a.sub}</span></span>`;
+    return a.copy ? `<button class="app" data-app="${a.id}">${inner}</button>` : `<a class="app" data-app="${a.id}" href="${esc(hrefFor(a, e))}">${inner}</a>`;
+  }).join('');
   showSheet('#sheetGo');
 }
 $('#goApps').addEventListener('click', ev => {
   const b = ev.target.closest('[data-app]'); if (!b || !goTarget) return;
-  const app = NAV.find(a => a.id === b.dataset.app);
-  if ($('#goRemember').checked && !app.copy){ store.set('reserva.nav', app.id); render(); }
-  const e = goTarget; hideSheets();
-  setTimeout(() => launch(app, e), 150);
+  const a = NAV.find(x => x.id === b.dataset.app), e = goTarget;
+  if (a.copy){ ev.preventDefault(); copyCoords(e); return; }
+  if ($('#goRemember').checked){ store.set('reserva.nav', a.id); setTimeout(render, 500); }
+  guard(a, e);                       // el enlace se abre solo: es un toque real del usuario
+  setTimeout(() => hideSheets(), 400);
 });
 document.addEventListener('click', ev => {
   const g = ev.target.closest('[data-go]'); if (g) return openGo(g.dataset.go);
