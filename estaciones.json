@@ -85,5 +85,15 @@
     "lat": 40.264589,
     "lng": -3.91787,
     "localidad": "Arroyomolinos, Madrid"
+  },
+  {
+    "id": "7kfaxt2239g5",
+    "nombre": "Tameiga I",
+    "descuento": "",
+    "direccion": "Rúa da Autovía, Mos, Pontevedra",
+    "lat": 42.193348,
+    "lng": -8.651791,
+    "marca": "Cepsa",
+    "localidad": "Pontevedra, Galicia"
   }
 ]
